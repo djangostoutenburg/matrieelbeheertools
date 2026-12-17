@@ -49,7 +49,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .top form input{padding-left:38px;background:var(--vlak)}
 .top form button{display:none}
 .knop.menuknop{display:none}
-main{padding:clamp(16px,3vw,40px);max-width:1360px}
+main{padding:clamp(16px,3vw,40px);width:100%}
 .kopregel{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
 .sub{color:var(--ink3);font-size:.9rem;margin-top:6px}
 .kruimel{font-size:.84rem;color:var(--ink3);margin-bottom:10px}.kruimel a{color:var(--ink3)}
@@ -58,14 +58,14 @@ main{padding:clamp(16px,3vw,40px);max-width:1360px}
 .kkop{padding:16px 20px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--lijn2)}
 .kkop a{font-size:.85rem;color:var(--ink3)}
 .kbody{padding:20px}.kvoet{padding:12px 20px;border-top:1px solid var(--lijn2);font-size:.88rem}
-.raster{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}.raster>.kaart{margin:0}
+.raster{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:1680px){.raster.vier{grid-template-columns:repeat(4,minmax(0,1fr))}}.raster>.kaart{margin:0}
 .raster21{display:grid;gap:20px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
 .cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:20px;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r);overflow:hidden}
 .cijfer{padding:18px 20px;color:inherit;display:flex;flex-direction:column;gap:8px;text-decoration:none;box-shadow:-1px 0 0 var(--lijn)}
 a.cijfer:hover{background:var(--vlak2)}
 .cijfer small{font-size:.8rem;color:var(--ink3)}.cijfer b{font:500 1.75rem/1 var(--kop);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cijfer.alarm b{color:var(--rood)}.cijfer.letop b{color:var(--oranje)}
-.held{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 56px;align-items:end;margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--lijn)}
+.held{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--lijn)}
 .held .sub{margin:0 0 8px}
 .held p{margin:12px 0 20px;color:var(--ink2);max-width:52ch}
 .groot{font:500 clamp(2.6rem,5vw,3.6rem)/1 var(--kop);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -421,7 +421,7 @@ function overzicht() {
     <a class="cijfer ${meld.length ? 'letop' : ''}" href="#meldingen"><small>Open meldingen</small><b>${meld.length}</b></a>
   </div>
   ${mijn.length ? kaart('Bij mij in gebruik', tabel(['Code', 'Materieel', 'Sinds', 'Retour', ''], mijn.map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), fdms(u.sinds), `<span class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour) || '-'}</span>`, `<button class="knop k" data-actie="innemen" data-id="${esc(m.id)}">Inleveren</button>`] : null; }).filter(Boolean))) : ''}
-  <div class="raster" style="margin-bottom:1.1rem">
+  <div class="raster vier" style="margin-bottom:20px">
     ${kaart('Retour te laat', laat.length ? tabel(['Code', 'Materieel', 'Bij', 'Verwacht'], laat.slice(0, 10).map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), ontvanger(u), `<span class="rood">${fd(u.retour)}</span>`] : null; }).filter(Boolean)) : '<div class="leeg">Niets te laat retour.</div>', '<a href="#uitgifte">Alles</a>')}
     ${kaart('Keuringen binnenkort', binnenkort.length ? tabel(['Code', 'Materieel', 'Keuren voor'], binnenkort.slice(0, 10).map(m => [itemLink(m), esc(m.naam), keuringCel(m)])) : '<div class="leeg">Geen keuringen in de komende periode.</div>', '<a href="#onderhoud">Planning</a>')}
     ${kaart('Open meldingen', meld.length ? tabel(['Code', 'Melding', 'Ernst', 'Datum'], meld.slice(0, 8).map(x => { const m = S.materieel.get(x.item); return [m ? itemLink(m) : '', esc(x.tekst), st(x.ernst, x.ernst), fdms(x.op)]; })) : '<div class="leeg">Geen open meldingen.</div>', '<a href="#meldingen">Alles</a>')}
