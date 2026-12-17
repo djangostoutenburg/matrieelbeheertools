@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titel %}Gebruikers{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('beheer.index') }}">Stamgegevens</a></div>
+    <h1>Gebruikers</h1>
+    <div class="sub">Iedere medewerker die materieel scant of gebruikt heeft een eigen account.</div>
+  </div>
+  <div class="acties">
+    <a class="knop" href="{{ url_for('beheer.gebruikers', alle=0 if request.args.get('alle') else 1) }}">{{ 'Alleen actieve' if request.args.get('alle') else 'Ook inactieve' }}</a>
+    <a class="knop knop-primair" href="{{ url_for('beheer.gebruiker_formulier') }}">Nieuwe gebruiker</a>
+  </div>
+</div>
+<div class="kaart">
+  <div class="tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Naam</th><th>E-mail</th><th>Rol</th><th class="verberg-mobiel">Functie</th><th class="verberg-mobiel">Laatst ingelogd</th></tr></thead>
+      <tbody>
+      {% for g in gebruikers %}
+        <tr>
+          <td><a href="{{ url_for('beheer.gebruiker_formulier', id=g.id) }}">{{ g.naam }}</a>{% if not g.actief %} <span class="status status-afgeschreven">inactief</span>{% endif %}</td>
+          <td>{{ g.email }}</td>
+          <td>{{ g.rol_label }}</td>
+          <td class="verberg-mobiel">{{ g.functie or '' }}</td>
+          <td class="verberg-mobiel nowrap">{{ g.laatst_ingelogd|datumtijd or '-' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="kaart" style="max-width:860px">
+  <div class="kaart-kop"><h2>Rollen</h2></div>
+  <div class="kaart-body">
+    <dl class="gegevens">
+      <dt>Beheerder</dt><dd>Alles, inclusief gebruikers en verwijderen.</dd>
+      <dt>Magazijn / werkvoorbereiding</dt><dd>Materieel en stamgegevens beheren, uitgeven aan iedereen, meldingen afhandelen, rapportages.</dd>
+      <dt>Medewerker buitendienst</dt><dd>Scannen, materieel op eigen naam meenemen en inleveren, melden, onderhoud registreren, reserveren.</dd>
+      <dt>Alleen inzien</dt><dd>Materieel en status bekijken, geen wijzigingen.</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

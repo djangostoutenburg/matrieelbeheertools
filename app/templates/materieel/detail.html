@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, keuring, csrf %}
+{% block titel %}{{ item.code }} {{ item.naam }}{% endblock %}
+{% block inhoud %}
+{% set uitgifte = item.open_uitgifte %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.lijst') }}">Materieel</a> / {{ item.categorie or 'Zonder categorie' }}</div>
+    <h1><span class="mono">{{ item.code }}</span> · {{ item.naam }}</h1>
+    <div class="sub">{{ item.omschrijving }}{% if item.serienummer %} · SN {{ item.serienummer }}{% endif %} &nbsp; {{ status(item.status) }}</div>
+  </div>
+  <div class="acties">
+    {% if current_user.kan_muteren %}
+      {% if uitgifte %}
+        <a class="knop knop-primair" href="{{ url_for('uitgifte.innemen', id=item.id) }}">Innemen</a>
+      {% elif item.status in ('beschikbaar', 'gereserveerd') %}
+        <a class="knop knop-primair" href="{{ url_for('uitgifte.uitgeven', id=item.id) }}">Uitgeven</a>
+      {% endif %}
+      <a class="knop" href="{{ url_for('reserveringen.nieuw', id=item.id) }}">Reserveren</a>
+      <a class="knop" href="{{ url_for('onderhoud.registreren', id=item.id) }}">Onderhoud / keuring</a>
+      <a class="knop" href="{{ url_for('meldingen.nieuw', id=item.id) }}">Melding maken</a>
+    {% endif %}
+    {% if current_user.kan_beheren %}
+      <a class="knop" href="{{ url_for('materieel.bewerken', id=item.id) }}">Bewerken</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if item.keuring_status == 'verlopen' %}
+  <div class="waarschuwing rood">De keuring van dit materieel is verlopen{% if item.volgende_keuring %} sinds {{ item.volgende_keuring|datum }}{% endif %}. Niet uitgeven tot het opnieuw is goedgekeurd.</div>
+{% elif item.keuring_status == 'binnenkort' %}
+  <div class="waarschuwing">Keuring vervalt op {{ item.volgende_keuring|datum }}. Plan tijdig een keuring in.</div>
+{% endif %}
+{% for m in item.open_meldingen %}
+  <div class="waarschuwing {{ 'rood' if m.ernst == 'hoog' }}">Open melding ({{ m.ernst_label|lower }}) van {{ m.gemeld_op|datum }}: {{ m.omschrijving }}
+    {% if current_user.kan_beheren %} — <a href="{{ url_for('meldingen.afhandelen', id=m.id) }}">afhandelen</a>{% endif %}</div>
+{% endfor %}
+
+<div class="raster raster-2-1">
+  <div>
+    {% if uitgifte %}
+    <div class="kaart">
+      <div class="kaart-kop"><h2>Huidige uitgifte</h2></div>
+      <div class="kaart-body">
+        <dl class="gegevens">
+          <dt>Uitgegeven aan</dt><dd><strong>{{ uitgifte.ontvanger }}</strong></dd>
+          <dt>Sinds</dt><dd>{{ uitgifte.uitgifte_op|datumtijd }} door {{ uitgifte.uitgegeven_door or '-' }}</dd>
+          {% if uitgifte.project %}<dt>Project</dt><dd>{{ uitgifte.project }}</dd>{% endif %}
+          {% if uitgifte.bestemming %}<dt>Bestemming</dt><dd>{{ uitgifte.bestemming }}</dd>{% endif %}
+          <dt>Verwacht retour</dt><dd class="{{ 'tekst-rood' if uitgifte.is_te_laat }}">{{ uitgifte.verwacht_retour|datum or 'Niet opgegeven' }}{% if uitgifte.is_te_laat %} (te laat){% endif %}</dd>
+          {% if uitgifte.opmerking_uit %}<dt>Opmerking</dt><dd>{{ uitgifte.opmerking_uit }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="kaart">
+      <div class="kaart-kop"><h2>Gegevens</h2></div>
+      <div class="kaart-body raster raster-2">
+        <dl class="gegevens">
+          <dt>Code</dt><dd class="mono">{{ item.code }}</dd>
+          <dt>Categorie</dt><dd>{{ item.categorie or '-' }}</dd>
+          <dt>Merk</dt><dd>{{ item.merk or '-' }}</dd>
+          <dt>Type / model</dt><dd>{{ item.model or '-' }}</dd>
+          <dt>Serienummer</dt><dd>{{ item.serienummer or '-' }}</dd>
+          {% if item.kenteken %}<dt>Kenteken</dt><dd>{{ item.kenteken }}</dd>{% endif %}
+          <dt>Bouwjaar</dt><dd>{{ item.bouwjaar or '-' }}</dd>
+          <dt>Aantal</dt><dd>{{ item.aantal }}</dd>
+          {% if item.gebruikt_uren %}<dt>Urenstand</dt><dd>{{ item.urenstand|getal or '-' }} uur</dd>{% endif %}
+        </dl>
+        <dl class="gegevens">
+          <dt>Thuislocatie</dt><dd>{{ item.thuislocatie or '-' }}</dd>
+          <dt>Huidige locatie</dt><dd>{{ item.huidige_locatie or '-' }}</dd>
+          <dt>Eigendom</dt><dd>{{ item.eigendom_label }}</dd>
+          <dt>Leverancier</dt><dd>{{ item.leverancier or '-' }}</dd>
+          <dt>Aankoopdatum</dt><dd>{{ item.aankoopdatum|datum or '-' }}</dd>
+          {% if current_user.kan_beheren %}
+          <dt>Aankoopwaarde</dt><dd>{{ item.aankoopwaarde|euro or '-' }}</dd>
+          <dt>Interne huur/dag</dt><dd>{{ item.huurprijs_per_dag|euro or '-' }}</dd>
+          {% endif %}
+          {% if item.garantie_tot %}<dt>Garantie tot</dt><dd>{{ item.garantie_tot|datum }}</dd>{% endif %}
+          <dt>Keuring</dt><dd>{{ keuring(item) }}{% if item.keuring_interval_maanden %} <span class="tekst-grijs klein">(elke {{ item.keuring_interval_maanden }} mnd)</span>{% endif %}</dd>
+          <dt>Volgend onderhoud</dt><dd>{{ item.volgend_onderhoud|datum or '-' }}</dd>
+        </dl>
+      </div>
+      {% if item.opmerkingen %}<div class="kaart-voet">{{ item.opmerkingen }}</div>{% endif %}
+    </div>
+
+    {% set tab = request.args.get('tab', 'historie') %}
+    <div class="kaart">
+      <div class="kaart-body" style="padding-bottom:0">
+        <nav class="tabs">
+          {% for k, v in [('historie','Historie'), ('uitgiftes','Uitgiftes'), ('onderhoud','Onderhoud & keuringen'), ('meldingen','Meldingen'), ('reserveringen','Reserveringen')] %}
+          <a href="{{ url_for('materieel.detail', id=item.id, tab=k) }}" class="{{ 'actief' if tab == k }}">{{ v }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      <div class="kaart-body vol tabel-wrap">
+      {% if tab == 'historie' %}
+        {% set toon_materieel = False %}
+        {% include "_tijdlijn.html" %}
+      {% elif tab == 'uitgiftes' %}
+        {% set rijen = item.uitgiftes.limit(100).all() %}
+        <table class="tabel">
+          <thead><tr><th>Uitgegeven</th><th>Aan</th><th>Project</th><th>Retour</th><th>Conditie</th><th class="verberg-mobiel">Opmerking</th></tr></thead>
+          <tbody>
+          {% for u in rijen %}
+            <tr>
+              <td class="nowrap">{{ u.uitgifte_op|datumtijd }}</td>
+              <td>{{ u.ontvanger }}</td>
+              <td>{{ u.project.nummer if u.project else '' }}</td>
+              <td class="nowrap">{{ u.retour_op|datumtijd if u.retour_op else status('uitgegeven', 'Nog uit') }}</td>
+              <td>{{ u.conditie_label }}</td>
+              <td class="verberg-mobiel klein">{{ u.opmerking_in or u.opmerking_uit or '' }}</td>
+            </tr>
+          {% else %}<tr><td colspan="6" class="leeg">Nog niet uitgegeven geweest.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      {% elif tab == 'onderhoud' %}
+        <table class="tabel">
+          <thead><tr><th>Datum</th><th>Soort</th><th>Omschrijving</th><th>Door</th><th class="r">Kosten</th>{% if current_user.kan_beheren %}<th></th>{% endif %}</tr></thead>
+          <tbody>
+          {% for o in item.onderhoud %}
+            <tr>
+              <td class="nowrap">{{ o.datum|datum }}</td>
+              <td>{{ o.soort_label }}{% if o.resultaat %}<br>{{ status(o.resultaat, o.resultaat_label) }}{% endif %}</td>
+              <td>{{ o.omschrijving or '' }}{% if o.certificaatnummer %}<div class="klein tekst-grijs">Certificaat {{ o.certificaatnummer }}</div>{% endif %}</td>
+              <td>{{ o.werkplaats or o.uitgevoerd_door or '' }}</td>
+              <td class="r nowrap">{{ o.kosten|euro }}</td>
+              {% if current_user.kan_beheren %}
+              <td class="r"><form method="post" action="{{ url_for('onderhoud.verwijderen', id=o.id) }}" data-bevestig="Deze regel verwijderen?">{{ csrf() }}<button class="link-knop gevaar klein">Verwijder</button></form></td>
+              {% endif %}
+            </tr>
+          {% else %}<tr><td colspan="6" class="leeg">Geen onderhoud of keuringen geregistreerd.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      {% elif tab == 'meldingen' %}
+        <table class="tabel">
+          <thead><tr><th>Datum</th><th>Melding</th><th>Ernst</th><th>Status</th><th>Gemeld door</th></tr></thead>
+          <tbody>
+          {% for m in item.meldingen %}
+            <tr>
+              <td class="nowrap">{{ m.gemeld_op|datum }}</td>
+              <td>{{ m.omschrijving }}{% if m.afhandeling %}<div class="klein tekst-grijs">{{ m.afhandeling }}</div>{% endif %}</td>
+              <td>{{ status(m.ernst, m.ernst|capitalize) }}</td>
+              <td>{% if current_user.kan_beheren %}<a href="{{ url_for('meldingen.afhandelen', id=m.id) }}">{{ status(m.status, m.status_label) }}</a>{% else %}{{ status(m.status, m.status_label) }}{% endif %}</td>
+              <td>{{ m.gemeld_door or '' }}</td>
+            </tr>
+          {% else %}<tr><td colspan="5" class="leeg">Geen meldingen.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      {% elif tab == 'reserveringen' %}
+        <table class="tabel">
+          <thead><tr><th>Periode</th><th>Voor</th><th>Project</th><th>Opmerking</th><th></th></tr></thead>
+          <tbody>
+          {% for r in item.reserveringen if not r.geannuleerd and r.tot >= vandaag %}
+            <tr>
+              <td class="nowrap">{{ r.van|datum }} – {{ r.tot|datum }}</td>
+              <td>{{ r.gebruiker }}</td>
+              <td>{{ r.project.nummer if r.project else '' }}</td>
+              <td>{{ r.opmerking or '' }}</td>
+              <td class="r">{% if r.gebruiker_id == current_user.id or current_user.kan_beheren %}
+                <form method="post" action="{{ url_for('reserveringen.annuleren', id=r.id) }}" data-bevestig="Reservering annuleren?">{{ csrf() }}
+                  <input type="hidden" name="terug" value="{{ request.full_path }}"><button class="link-knop gevaar klein">Annuleren</button></form>{% endif %}</td>
+            </tr>
+          {% else %}<tr><td colspan="5" class="leeg">Geen actuele reserveringen.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="kaart">
+      <div class="kaart-kop"><h2>QR-code</h2></div>
+      <div class="kaart-body qr-blok">
+        <img src="{{ url_for('materieel.qr_svg', id=item.id) }}" alt="QR-code {{ item.code }}">
+        <div class="code">{{ item.code }}</div>
+        <p class="klein tekst-grijs" style="word-break:break-all;margin-top:.5rem">{{ qr_link }}</p>
+        <div class="acties" style="justify-content:center">
+          <a class="knop knop-klein" target="_blank" href="{{ url_for('materieel.labels', id=item.id, formaat='los') }}">Label afdrukken</a>
+          <a class="knop knop-klein" href="{{ url_for('materieel.qr_png', id=item.id) }}">Download PNG</a>
+          <a class="knop knop-klein" href="{{ url_for('scan.qr', token=item.qr_token, registreer=0) }}">Scanweergave</a>
+        </div>
+      </div>
+    </div>
+
+    {% if current_user.kan_beheren %}
+    <div class="kaart">
+      <div class="kaart-kop"><h2>Status wijzigen</h2></div>
+      <div class="kaart-body">
+        <form method="post" action="{{ url_for('materieel.status_wijzigen', id=item.id) }}">
+          {{ csrf() }}
+          <div class="veld">
+            <select name="status">
+              {% for k, v in STATUSSEN.items() if k != 'uitgegeven' %}<option value="{{ k }}" {{ 'selected' if item.status == k }}>{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="veld"><input type="text" name="toelichting" placeholder="Toelichting (optioneel)"></div>
+          <button class="knop knop-klein" type="submit">Opslaan</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="kaart">
+      <div class="kaart-kop"><h2>Overige acties</h2></div>
+      <div class="kaart-body" style="display:grid;gap:.5rem">
+        <a class="knop" href="{{ url_for('materieel.nieuw', kopie=item.id) }}">Kopiëren naar nieuw stuk</a>
+        <form method="post" action="{{ url_for('materieel.nieuwe_qr', id=item.id) }}" data-bevestig="Een nieuwe QR-code maakt het huidige label ongeldig. Doorgaan?">
+          {{ csrf() }}<button class="knop knop-blok" type="submit">Nieuwe QR-code (label kwijt)</button></form>
+        {% if current_user.rol == 'beheerder' %}
+        <form method="post" action="{{ url_for('materieel.verwijderen', id=item.id) }}" data-bevestig="{{ item.code }} definitief verwijderen?">
+          {{ csrf() }}<button class="knop knop-gevaar knop-blok" type="submit">Verwijderen</button></form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

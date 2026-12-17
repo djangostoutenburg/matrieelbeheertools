@@ -1,0 +1,12 @@
+{% extends "base.html" if current_user.is_authenticated else "kaal.html" %}
+{% block titel %}{{ titel }}{% endblock %}
+{% block inhoud %}
+<div class="kaart" style="max-width:560px">
+  <div class="kaart-body">
+    <p class="tekst-grijs">Foutcode {{ code }}</p>
+    <h1>{{ titel }}</h1>
+    <p>{{ tekst }}</p>
+    <a class="knop" href="{{ url_for('dashboard.index') }}">Naar het overzicht</a>
+  </div>
+</div>
+{% endblock %}

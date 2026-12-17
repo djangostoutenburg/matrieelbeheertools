@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}{{ d.titel }}{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('beheer.index') }}">Stamgegevens</a></div>
+    <h1>{{ d.titel }}</h1>
+    <div class="sub">{{ d.uitleg }}</div>
+  </div>
+  <div class="acties">
+    <a class="knop knop-primair" href="{{ url_for('beheer.stam_formulier', soort=soort) }}">Nieuwe {{ d.enkelvoud }}</a>
+  </div>
+</div>
+<div class="kaart">
+  <form class="filterbalk" method="get">
+    <div class="veld breed"><label for="q">Zoeken</label><input type="search" id="q" name="q" value="{{ request.args.get('q', '') }}"></div>
+    {% if d.model.actief is defined %}<label class="vink"><input type="checkbox" name="alle" value="1" {{ 'checked' if request.args.get('alle') }}> Ook inactieve</label>{% endif %}
+    <button class="knop" type="submit">Filter</button>
+  </form>
+  <div class="tabel-wrap">
+    <table class="tabel">
+      <thead><tr>{% for _, label in d.kolommen %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+      <tbody>
+      {% for r in rijen %}
+        <tr>
+          {% for veld, _ in d.kolommen %}
+            <td>{% if loop.first %}<a href="{{ url_for('beheer.stam_formulier', soort=soort, id=r.id) }}">{{ waarde(r, veld) }}</a>{% else %}{{ waarde(r, veld) }}{% endif %}
+              {% if loop.first and r.actief is defined and not r.actief %} <span class="status status-afgeschreven">inactief</span>{% endif %}</td>
+          {% endfor %}
+          <td class="r nowrap">
+            <a class="knop knop-klein" href="{{ url_for('beheer.stam_formulier', soort=soort, id=r.id) }}">Bewerken</a>
+            {% if current_user.rol == 'beheerder' %}
+            <form method="post" action="{{ url_for('beheer.stam_verwijderen', soort=soort, id=r.id) }}" style="display:inline" data-bevestig="Verwijderen?">{{ csrf() }}<button class="knop knop-klein knop-gevaar">Verwijderen</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="{{ d.kolommen|length + 1 }}" class="leeg">Nog geen {{ d.titel|lower }}.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

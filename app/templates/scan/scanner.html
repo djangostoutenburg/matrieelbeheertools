@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titel %}QR scannen{% endblock %}
+{% block inhoud %}
+<div class="scan-pagina">
+  <div class="paginakop"><div><h1>QR-code scannen</h1>
+    <div class="sub">Richt de camera op het label. U kunt ook de standaard camera-app van uw telefoon gebruiken.</div></div></div>
+
+  <div id="scanner-video-wrap" hidden>
+    <video id="scanner-video" playsinline muted></video>
+    <div id="scanner-kader"></div>
+  </div>
+  <p id="scanner-status"></p>
+  <div class="acties" style="justify-content:center;margin-bottom:1.5rem">
+    <button class="knop knop-primair knop-groot" id="scanner-start" type="button">Camera starten</button>
+    <button class="knop knop-groot" id="scanner-stop" type="button" hidden>Stoppen</button>
+  </div>
+
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Code handmatig invoeren</h2></div>
+    <div class="kaart-body">
+      <form method="get" action="{{ url_for('scan.zoek') }}" style="display:flex;gap:.5rem">
+        <input type="text" name="code" placeholder="Bijv. MB-00012 of serienummer" autocapitalize="characters" autocomplete="off" required>
+        <button class="knop" type="submit">Zoek</button>
+      </form>
+      <p class="klein tekst-grijs" style="margin-top:.5rem">Werkt ook met een bluetooth- of USB-handscanner: klik in het veld en scan.</p>
+    </div>
+  </div>
+  <canvas id="scanner-canvas" hidden></canvas>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+<script>Scanner.init({ zoekUrl: "{{ url_for('scan.zoek') }}" });</script>
+{% endblock %}

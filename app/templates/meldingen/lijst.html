@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, paginering %}
+{% block titel %}Meldingen{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <h1>Meldingen</h1>
+    <div class="sub">Schade-, defect- en vermissingsmeldingen{% if not current_user.kan_beheren %} die u heeft gemaakt{% endif %}.</div>
+  </div>
+</div>
+<nav class="tabs">
+  {% for k, v in [('open','Open'), ('behandeling','In behandeling'), ('afgehandeld','Afgehandeld'), ('alle','Alle')] %}
+  <a href="{{ url_for('meldingen.lijst', status=k) }}" class="{{ 'actief' if status == k }}">{{ v }}</a>
+  {% endfor %}
+</nav>
+<div class="kaart">
+  <div class="tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Datum</th><th>Code</th><th>Soort</th><th>Omschrijving</th><th>Ernst</th><th>Status</th><th class="verberg-mobiel">Gemeld door</th><th></th></tr></thead>
+      <tbody>
+      {% for m in pagina.items %}
+        <tr>
+          <td class="nowrap">{{ m.gemeld_op|datumtijd }}</td>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=m.materieel.id) }}">{{ m.materieel.code }}</a></td>
+          <td>{{ soorten.get(m.soort, m.soort) }}</td>
+          <td>{{ m.materieel.naam }}: {{ m.omschrijving }}{% if m.afhandeling %}<div class="klein tekst-grijs">{{ m.afhandeling }}</div>{% endif %}</td>
+          <td>{{ status(m.ernst, m.ernst|capitalize) }}</td>
+          <td>{{ status(m.status, m.status_label) }}</td>
+          <td class="verberg-mobiel">{{ m.gemeld_door or '' }}</td>
+          <td class="r">{% if current_user.kan_beheren %}<a class="knop knop-klein" href="{{ url_for('meldingen.afhandelen', id=m.id) }}">Behandelen</a>{% endif %}</td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="leeg">Geen meldingen.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginering(pagina, 'meldingen.lijst') }}
+</div>
+{% endblock %}

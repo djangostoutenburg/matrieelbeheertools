@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, keuring, paginering %}
+{% block titel %}Materieel{% endblock %}
+{% block inhoud %}
+{% set args = request.args.to_dict() %}
+<div class="paginakop">
+  <div>
+    <h1>Materieel</h1>
+    <div class="sub">Alle geregistreerde machines, gereedschappen en hulpmiddelen.</div>
+  </div>
+  <div class="acties">
+    <a class="knop" href="{{ url_for('materieel.export', **args) }}">Exporteer CSV</a>
+    {% if current_user.kan_beheren %}
+    <a class="knop" href="{{ url_for('materieel.importeren') }}">Importeren</a>
+    <a class="knop knop-primair" href="{{ url_for('materieel.nieuw') }}">Nieuw materieel</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kaart">
+  <form class="filterbalk" method="get">
+    <div class="veld breed"><label for="q">Zoeken</label>
+      <input type="search" id="q" name="q" value="{{ request.args.get('q', '') }}" placeholder="Code, naam, merk, serienummer, kenteken"></div>
+    <div class="veld"><label for="categorie">Categorie</label>
+      <select name="categorie" id="categorie"><option value="">Alle</option>
+        {% for c in categorieen %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('categorie')|int == c.id }}>{{ c.naam }}</option>{% endfor %}
+      </select></div>
+    <div class="veld"><label for="status">Status</label>
+      <select name="status" id="status"><option value="">Alle (excl. afgeschreven)</option>
+        {% for k, v in STATUSSEN.items() %}<option value="{{ k }}" {{ 'selected' if request.args.get('status') == k }}>{{ v }}</option>{% endfor %}
+      </select></div>
+    <div class="veld"><label for="locatie">Locatie</label>
+      <select name="locatie" id="locatie"><option value="">Alle</option>
+        {% for l in locaties %}<option value="{{ l.id }}" {{ 'selected' if request.args.get('locatie')|int == l.id }}>{{ l.naam }}</option>{% endfor %}
+      </select></div>
+    <div class="veld"><label for="keuring">Keuring</label>
+      <select name="keuring" id="keuring"><option value="">Alle</option>
+        <option value="verlopen" {{ 'selected' if request.args.get('keuring') == 'verlopen' }}>Verlopen</option>
+      </select></div>
+    <input type="hidden" name="sort" value="{{ sortering }}">
+    <button class="knop" type="submit">Filter</button>
+    {% if request.args %}<a class="knop" href="{{ url_for('materieel.lijst') }}">Wissen</a>{% endif %}
+  </form>
+
+  <form method="get" action="{{ url_for('materieel.labels') }}" target="_blank" id="labelform">
+  <div class="tabel-wrap">
+    <table class="tabel">
+      <thead>
+        <tr>
+          <th class="check"><input type="checkbox" aria-label="Alles selecteren" onclick="document.querySelectorAll('.sel').forEach(c => c.checked = this.checked)"></th>
+          {% for sleutel, label in [('code','Code'), ('naam','Naam')] %}
+            {% set _ = args.update({'sort': sleutel}) %}
+            <th><a href="{{ url_for('materieel.lijst', **args) }}">{{ label }}{{ ' ▾' if sortering == sleutel }}</a></th>
+          {% endfor %}
+          <th class="verberg-mobiel">Merk / type</th>
+          <th class="verberg-mobiel">Categorie</th>
+          <th class="verberg-mobiel">Locatie</th>
+          {% set _ = args.update({'sort': 'status'}) %}
+          <th><a href="{{ url_for('materieel.lijst', **args) }}">Status{{ ' ▾' if sortering == 'status' }}</a></th>
+          {% set _ = args.update({'sort': 'keuring'}) %}
+          <th class="verberg-mobiel"><a href="{{ url_for('materieel.lijst', **args) }}">Keuring{{ ' ▾' if sortering == 'keuring' }}</a></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in pagina.items %}
+        <tr>
+          <td class="check"><input class="sel" type="checkbox" name="id" value="{{ m.id }}" aria-label="Selecteer {{ m.code }}"></td>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=m.id) }}">{{ m.code }}</a></td>
+          <td><a href="{{ url_for('materieel.detail', id=m.id) }}" style="color:inherit">{{ m.naam }}</a>{% if m.aantal > 1 %} <span class="tekst-grijs klein">({{ m.aantal }} st.)</span>{% endif %}</td>
+          <td class="verberg-mobiel">{{ m.omschrijving }}</td>
+          <td class="verberg-mobiel">{{ m.categorie or '' }}</td>
+          <td class="verberg-mobiel">{{ m.huidige_locatie or '' }}</td>
+          <td>{{ status(m.status) }}</td>
+          <td class="verberg-mobiel nowrap">{{ keuring(m) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="leeg">Geen materieel gevonden.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="kaart-voet geen-print" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+    <span class="tekst-grijs">QR-labels afdrukken:</span>
+    <select name="formaat" style="width:auto">
+      <option value="a4-24">A4 – 24 labels (70×37 mm)</option>
+      <option value="a4-12">A4 – 12 grote labels (105×48 mm)</option>
+      <option value="los">Losse labels (labelprinter 62 mm)</option>
+    </select>
+    <button class="knop knop-klein" type="submit">Geselecteerde</button>
+    <a class="knop knop-klein" target="_blank" href="{{ url_for('materieel.labels', **request.args.to_dict()) }}">Alle in dit filter</a>
+  </div>
+  </form>
+  {{ paginering(pagina, 'materieel.lijst') }}
+</div>
+{% endblock %}

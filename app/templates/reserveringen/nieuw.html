@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Reserveren {{ item.code }}{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a></div>
+    <h1>Reserveren: {{ item.naam }}</h1>
+    <div class="sub">{{ item.code }} · {{ item.omschrijving }}</div>
+  </div>
+</div>
+<div class="raster raster-2">
+  <form method="post" class="kaart">
+    {{ csrf() }}
+    <div class="kaart-body">
+      <div class="veld-rij">
+        <div class="veld"><label for="van" class="verplicht">Van</label><input type="date" id="van" name="van" min="{{ vandaag|iso }}" required value="{{ request.form.get('van', '') }}"></div>
+        <div class="veld"><label for="tot" class="verplicht">Tot en met</label><input type="date" id="tot" name="tot" min="{{ vandaag|iso }}" required value="{{ request.form.get('tot', '') }}"></div>
+      </div>
+      <div class="veld"><label for="project_id">Project</label>
+        <select id="project_id" name="project_id"><option value="">— geen —</option>
+          {% for p in projecten %}<option value="{{ p.id }}" {{ 'selected' if request.form.get('project_id')|int == p.id }}>{{ p }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="opmerking">Opmerking</label><input type="text" id="opmerking" name="opmerking" value="{{ request.form.get('opmerking', '') }}"></div>
+    </div>
+    <div class="kaart-voet formulier-voet">
+      <button class="knop knop-primair" type="submit">Reserveren</button>
+      <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+    </div>
+  </form>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Bestaande reserveringen</h2></div>
+    <div class="kaart-body vol">
+      <table class="tabel">
+        <tbody>
+        {% for r in bestaande %}<tr><td class="nowrap">{{ r.van|datum }} – {{ r.tot|datum }}</td><td>{{ r.gebruiker }}</td></tr>
+        {% else %}<tr><td class="leeg">Nog geen reserveringen.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

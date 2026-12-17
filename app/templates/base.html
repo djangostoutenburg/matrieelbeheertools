@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12301e">
+  <title>{% block titel %}{% endblock %} · {{ organisatie_naam }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {% block kop %}{% endblock %}
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<div class="app" id="app">
+  <aside class="zijbalk">
+    <div class="merk">
+      <strong>{{ organisatie_naam }}</strong>
+      {% if organisatie_naam != 'Materieelbeheer' %}<span>Materieelbeheer</span>{% endif %}
+    </div>
+    <ul class="nav">
+      <li><a href="{{ url_for('dashboard.index') }}" class="{{ 'actief' if ep == 'dashboard.index' }}">Overzicht</a></li>
+      <li><a href="{{ url_for('scan.scanner') }}" class="{{ 'actief' if ep.startswith('scan.') }}">QR scannen</a></li>
+      <li class="nav-kop">Materieel</li>
+      <li><a href="{{ url_for('materieel.lijst') }}" class="{{ 'actief' if ep.startswith('materieel.') }}">Materieellijst</a></li>
+      <li><a href="{{ url_for('uitgifte.overzicht') }}" class="{{ 'actief' if ep.startswith('uitgifte.') }}">Uitgifte &amp; inname</a></li>
+      <li><a href="{{ url_for('reserveringen.lijst') }}" class="{{ 'actief' if ep.startswith('reserveringen.') }}">Reserveringen</a></li>
+      <li><a href="{{ url_for('onderhoud.planning') }}" class="{{ 'actief' if ep.startswith('onderhoud.') }}">Onderhoud &amp; keuringen</a></li>
+      <li><a href="{{ url_for('meldingen.lijst') }}" class="{{ 'actief' if ep.startswith('meldingen.') }}">Meldingen
+        {% if open_meldingen_aantal %}<span class="teller">{{ open_meldingen_aantal }}</span>{% endif %}</a></li>
+      {% if current_user.kan_beheren %}
+      <li class="nav-kop">Beheer</li>
+      <li><a href="{{ url_for('rapportage.index') }}" class="{{ 'actief' if ep.startswith('rapportage.') }}">Rapportages</a></li>
+      <li><a href="{{ url_for('beheer.index') }}" class="{{ 'actief' if ep.startswith('beheer.') and ep != 'beheer.logboek' }}">Stamgegevens</a></li>
+      <li><a href="{{ url_for('beheer.logboek') }}" class="{{ 'actief' if ep == 'beheer.logboek' }}">Logboek</a></li>
+      {% endif %}
+    </ul>
+    <div class="zijbalk-voet">
+      <strong>{{ current_user.naam }}</strong>
+      {{ current_user.rol_label }}<br>
+      <a href="{{ url_for('auth.profiel') }}" style="color:#b9d3c1">Profiel</a> ·
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button type="submit">Uitloggen</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="hoofd">
+    <header class="topbalk">
+      <button class="knop menu-knop" type="button" onclick="document.getElementById('app').classList.toggle('menu-open')" aria-label="Menu">Menu</button>
+      <form action="{{ url_for('dashboard.zoeken') }}" method="get" role="search">
+        <input type="search" name="q" placeholder="Zoek code, naam, serienr." value="{{ request.args.get('q', '') if ep == 'materieel.lijst' else '' }}">
+        <button class="knop" type="submit">Zoek</button>
+      </form>
+      <div class="rechts">
+        <a class="knop knop-primair" href="{{ url_for('scan.scanner') }}">Scan QR</a>
+        {% if current_user.kan_beheren %}
+        <a class="knop verberg-mobiel" href="{{ url_for('materieel.nieuw') }}">Nieuw materieel</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="inhoud">
+      {% with berichten = get_flashed_messages(with_categories=true) %}
+        {% for categorie, bericht in berichten %}
+          <div class="flash flash-{{ categorie }}">{{ bericht }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block inhoud %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script>
+  // Sluit het mobiele menu bij klikken buiten de zijbalk
+  document.addEventListener('click', function (e) {
+    var app = document.getElementById('app');
+    if (app.classList.contains('menu-open') && !e.target.closest('.zijbalk') && !e.target.closest('.menu-knop')) {
+      app.classList.remove('menu-open');
+    }
+  });
+  // Bevestiging voor gevaarlijke acties
+  document.addEventListener('submit', function (e) {
+    var msg = e.target.getAttribute('data-bevestig');
+    if (msg && !confirm(msg)) { e.preventDefault(); }
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

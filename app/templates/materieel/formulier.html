@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, select %}
+{% block titel %}{{ 'Nieuw materieel' if nieuw else 'Bewerken ' ~ item.code }}{% endblock %}
+{% block inhoud %}
+{% set f = request.form if request.method == 'POST' else None %}
+{% macro w(naam, standaard='') -%}{{ f.get(naam, '') if f else (standaard if standaard is not none else '') }}{%- endmacro %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.lijst') }}">Materieel</a>{% if not nieuw %} / <a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a>{% endif %}</div>
+    <h1>{{ 'Nieuw materieel' if nieuw else 'Bewerken: ' ~ item.code }}</h1>
+  </div>
+</div>
+
+<form method="post" class="kaart" style="max-width:980px">
+  {{ csrf() }}
+  <div class="kaart-body">
+    <fieldset>
+      <legend>Identificatie</legend>
+      <div class="veld-rij">
+        <div class="veld"><label for="naam" class="verplicht">Naam</label>
+          <input type="text" id="naam" name="naam" required value="{{ w('naam', item.naam) }}" placeholder="Bijv. Bosmaaier"></div>
+        <div class="veld"><label for="code">Code</label>
+          <input type="text" id="code" name="code" value="{{ w('code', item.code) }}" placeholder="Automatisch">
+          <div class="hulp">Leeg laten voor een automatisch nummer.</div></div>
+        <div class="veld"><label for="categorie_id">Categorie</label>
+          {{ select('categorie_id', categorieen, (f.get('categorie_id')|int if f else item.categorie_id), '— kies —') }}
+          <input type="hidden" name="categorie_defaults" value="1"></div>
+      </div>
+      <div class="veld-rij">
+        <div class="veld"><label for="merk">Merk</label><input type="text" id="merk" name="merk" value="{{ w('merk', item.merk) }}"></div>
+        <div class="veld"><label for="model">Type / model</label><input type="text" id="model" name="model" value="{{ w('model', item.model) }}"></div>
+        <div class="veld"><label for="serienummer">Serienummer</label><input type="text" id="serienummer" name="serienummer" value="{{ w('serienummer', item.serienummer) }}"></div>
+      </div>
+      <div class="veld-rij">
+        <div class="veld"><label for="bouwjaar">Bouwjaar</label><input type="number" id="bouwjaar" name="bouwjaar" min="1950" max="2100" value="{{ w('bouwjaar', item.bouwjaar) }}"></div>
+        <div class="veld"><label for="kenteken">Kenteken</label><input type="text" id="kenteken" name="kenteken" value="{{ w('kenteken', item.kenteken) }}"></div>
+        <div class="veld"><label for="aantal">Aantal</label><input type="number" id="aantal" name="aantal" min="1" value="{{ w('aantal', item.aantal or 1) }}">
+          <div class="hulp">Voor sets (bijv. 20 pionnen) onder één code.</div></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Locatie</legend>
+      <div class="veld-rij">
+        <div class="veld"><label for="thuislocatie_id">Thuislocatie (vaste stalling)</label>
+          {{ select('thuislocatie_id', locaties, (f.get('thuislocatie_id')|int if f else item.thuislocatie_id), '— kies —') }}</div>
+        <div class="veld"><label for="huidige_locatie_id">Huidige locatie</label>
+          {{ select('huidige_locatie_id', locaties, (f.get('huidige_locatie_id')|int if f else item.huidige_locatie_id), 'Gelijk aan thuislocatie') }}</div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Eigendom en financieel</legend>
+      <div class="veld-rij">
+        <div class="veld"><label for="eigendom">Eigendom</label>{{ select('eigendom', EIGENDOM, (f.get('eigendom') if f else item.eigendom or 'eigen')) }}</div>
+        <div class="veld"><label for="leverancier_id">Leverancier / verhuurder</label>
+          {{ select('leverancier_id', leveranciers, (f.get('leverancier_id')|int if f else item.leverancier_id), '— geen —') }}</div>
+        <div class="veld"><label for="aankoopdatum">Aankoop- / ingangsdatum</label><input type="date" id="aankoopdatum" name="aankoopdatum" value="{{ w('aankoopdatum', item.aankoopdatum|iso) }}"></div>
+      </div>
+      <div class="veld-rij">
+        <div class="veld"><label for="aankoopwaarde">Aankoopwaarde (€)</label><input type="text" inputmode="decimal" id="aankoopwaarde" name="aankoopwaarde" value="{{ w('aankoopwaarde', item.aankoopwaarde) }}"></div>
+        <div class="veld"><label for="huurprijs_per_dag">Interne huurprijs per dag (€)</label><input type="text" inputmode="decimal" id="huurprijs_per_dag" name="huurprijs_per_dag" value="{{ w('huurprijs_per_dag', item.huurprijs_per_dag) }}">
+          <div class="hulp">Voor doorbelasting aan projecten.</div></div>
+        <div class="veld"><label for="garantie_tot">Garantie tot</label><input type="date" id="garantie_tot" name="garantie_tot" value="{{ w('garantie_tot', item.garantie_tot|iso) }}"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Keuring en onderhoud</legend>
+      <div class="veld">
+        <label class="vink"><input type="checkbox" name="keuring_verplicht" value="1" {{ 'checked' if (f.get('keuring_verplicht') if f else item.keuring_verplicht) }}> Keuringsplichtig (bijv. NEN 3140, hijsmiddelen, valbeveiliging, aanhangers)</label>
+      </div>
+      <div class="veld-rij">
+        <div class="veld"><label for="keuring_interval_maanden">Keuringsinterval (maanden)</label><input type="number" min="1" id="keuring_interval_maanden" name="keuring_interval_maanden" value="{{ w('keuring_interval_maanden', item.keuring_interval_maanden) }}">
+          <div class="hulp">Leeg = standaard van de categorie.</div></div>
+        <div class="veld"><label for="laatste_keuring">Laatste keuring</label><input type="date" id="laatste_keuring" name="laatste_keuring" value="{{ w('laatste_keuring', item.laatste_keuring|iso) }}"></div>
+        <div class="veld"><label for="volgende_keuring">Volgende keuring</label><input type="date" id="volgende_keuring" name="volgende_keuring" value="{{ w('volgende_keuring', item.volgende_keuring|iso) }}">
+          <div class="hulp">Leeg = berekend uit laatste keuring + interval.</div></div>
+      </div>
+      <div class="veld-rij">
+        <div class="veld"><label for="onderhoud_interval_maanden">Onderhoudsinterval (maanden)</label><input type="number" min="1" id="onderhoud_interval_maanden" name="onderhoud_interval_maanden" value="{{ w('onderhoud_interval_maanden', item.onderhoud_interval_maanden) }}"></div>
+        <div class="veld"><label for="volgend_onderhoud">Volgend onderhoud</label><input type="date" id="volgend_onderhoud" name="volgend_onderhoud" value="{{ w('volgend_onderhoud', item.volgend_onderhoud|iso) }}"></div>
+        <div class="veld"><label for="urenstand">Urenstand</label><input type="text" inputmode="decimal" id="urenstand" name="urenstand" value="{{ w('urenstand', item.urenstand) }}"></div>
+      </div>
+      <div class="veld">
+        <label class="vink"><input type="checkbox" name="gebruikt_uren" value="1" {{ 'checked' if (f.get('gebruikt_uren') if f else item.gebruikt_uren) }}> Urenstand bijhouden bij uitgifte en inname</label>
+      </div>
+    </fieldset>
+
+    <div class="veld"><label for="opmerkingen">Opmerkingen</label><textarea id="opmerkingen" name="opmerkingen">{{ w('opmerkingen', item.opmerkingen) }}</textarea></div>
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">{{ 'Toevoegen' if nieuw else 'Opslaan' }}</button>
+    <a class="knop" href="{{ url_for('materieel.lijst') if nieuw else url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

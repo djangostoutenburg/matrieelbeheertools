@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, keuring, csrf %}
+{% block titel %}{{ item.code }}{% endblock %}
+{% block inhoud %}
+{% set uitgifte = item.open_uitgifte %}
+<div class="scan-pagina">
+  <div class="scan-kop">
+    <div class="code">{{ item.code }}{% if item.categorie %} · {{ item.categorie }}{% endif %}</div>
+    <h1>{{ item.naam }}</h1>
+    <div style="margin-bottom:.5rem">{{ status(item.status) }}</div>
+    <dl class="gegevens">
+      {% if item.omschrijving %}<dt>Merk / type</dt><dd>{{ item.omschrijving }}</dd>{% endif %}
+      {% if uitgifte %}
+        <dt>In gebruik bij</dt><dd><strong>{{ uitgifte.ontvanger }}</strong></dd>
+        <dt>Sinds</dt><dd>{{ uitgifte.uitgifte_op|datumtijd }}</dd>
+        {% if uitgifte.verwacht_retour %}<dt>Retour</dt><dd class="{{ 'tekst-rood' if uitgifte.is_te_laat }}">{{ uitgifte.verwacht_retour|datum }}</dd>{% endif %}
+      {% else %}
+        <dt>Locatie</dt><dd>{{ item.huidige_locatie or '-' }}</dd>
+      {% endif %}
+      {% if item.keuring_verplicht %}<dt>Keuring geldig tot</dt><dd>{{ keuring(item) }}</dd>{% endif %}
+      {% if item.gebruikt_uren %}<dt>Urenstand</dt><dd>{{ item.urenstand|getal or '-' }}</dd>{% endif %}
+      {% if reservering %}<dt>Reservering</dt><dd>{{ reservering.gebruiker }}, {{ reservering.van|datum }} – {{ reservering.tot|datum }}</dd>{% endif %}
+    </dl>
+  </div>
+
+  {% if item.keuring_status == 'verlopen' %}
+    <div class="waarschuwing rood">Keuring verlopen. Niet gebruiken.</div>
+  {% endif %}
+  {% for m in item.open_meldingen %}
+    <div class="waarschuwing {{ 'rood' if m.ernst == 'hoog' }}">Open melding: {{ m.omschrijving }}</div>
+  {% endfor %}
+
+  {% if current_user.kan_muteren %}
+  <div class="scan-acties">
+    {% if uitgifte %}
+      {% if current_user.kan_beheren or uitgifte.medewerker_id == current_user.id %}
+        <a class="knop knop-primair" href="{{ url_for('uitgifte.innemen', id=item.id, bron='qr') }}">Innemen / inleveren</a>
+      {% endif %}
+    {% elif item.status in ('beschikbaar', 'gereserveerd') and item.keuring_status != 'verlopen' %}
+      {% if current_user.kan_beheren %}
+        <a class="knop knop-primair" href="{{ url_for('uitgifte.uitgeven', id=item.id, bron='qr') }}">Uitgeven</a>
+      {% else %}
+        <form method="post" action="{{ url_for('uitgifte.uitgeven', id=item.id) }}">
+          {{ csrf() }}<input type="hidden" name="bron" value="qr">
+          <button class="knop knop-primair knop-blok" style="justify-content:flex-start;padding:.95rem 1rem;font-size:1.02rem" type="submit">Meenemen (op mijn naam)</button>
+        </form>
+        <a class="knop" href="{{ url_for('uitgifte.uitgeven', id=item.id, bron='qr') }}">Meenemen met project / retourdatum</a>
+      {% endif %}
+    {% endif %}
+    <a class="knop" href="{{ url_for('meldingen.nieuw', id=item.id, bron='qr') }}">Schade of defect melden</a>
+    <a class="knop" href="{{ url_for('onderhoud.registreren', id=item.id, bron='qr') }}">Onderhoud / keuring registreren</a>
+    <a class="knop" href="{{ url_for('reserveringen.nieuw', id=item.id) }}">Reserveren</a>
+    <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Alle gegevens en historie</a>
+  </div>
+  {% else %}
+  <a class="knop knop-blok" href="{{ url_for('materieel.detail', id=item.id) }}">Alle gegevens en historie</a>
+  {% endif %}
+
+  <a class="knop knop-blok" style="margin-top:.5rem" href="{{ url_for('scan.scanner') }}">Volgende scannen</a>
+</div>
+{% endblock %}

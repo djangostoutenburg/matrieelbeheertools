@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, bron %}
+{% block titel %}Onderhoud registreren {{ item.code }}{% endblock %}
+{% block inhoud %}
+{% set soort = request.form.get('soort') or standaard_soort %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a></div>
+    <h1>Onderhoud / keuring registreren</h1>
+    <div class="sub">{{ item.code }} · {{ item.naam }} {{ item.omschrijving }}</div>
+  </div>
+</div>
+
+<form method="post" class="kaart" style="max-width:760px" id="onderhoudform">
+  {{ csrf() }}{{ bron() }}
+  <div class="kaart-body">
+    <div class="veld-rij">
+      <div class="veld"><label for="soort">Soort</label>
+        <select id="soort" name="soort">
+          {% for k, v in ONDERHOUD_SOORTEN.items() %}<option value="{{ k }}" {{ 'selected' if soort == k }}>{{ v }}</option>{% endfor %}
+        </select></div>
+      <div class="veld"><label for="datum">Datum uitgevoerd</label>
+        <input type="date" id="datum" name="datum" max="{{ vandaag|iso }}" value="{{ request.form.get('datum') or vandaag|iso }}"></div>
+    </div>
+
+    <div id="keuringvelden">
+      <div class="veld-rij">
+        <div class="veld"><label for="resultaat">Resultaat keuring</label>
+          <select id="resultaat" name="resultaat"><option value="">— kies —</option>
+            {% for k, v in KEURING_RESULTATEN.items() %}<option value="{{ k }}" {{ 'selected' if request.form.get('resultaat') == k }}>{{ v }}</option>{% endfor %}</select></div>
+        <div class="veld"><label for="certificaatnummer">Certificaat- / rapportnummer</label>
+          <input type="text" id="certificaatnummer" name="certificaatnummer" value="{{ request.form.get('certificaatnummer', '') }}"></div>
+      </div>
+    </div>
+
+    <div class="veld-rij">
+      <div class="veld"><label for="werkplaats_id">Werkplaats / keuringsinstantie</label>
+        <select id="werkplaats_id" name="werkplaats_id"><option value="">— intern —</option>
+          {% for r in werkplaatsen %}<option value="{{ r.id }}" {{ 'selected' if request.form.get('werkplaats_id')|int == r.id }}>{{ r.naam }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="uitgevoerd_door">Uitgevoerd door (naam)</label>
+        <input type="text" id="uitgevoerd_door" name="uitgevoerd_door" value="{{ request.form.get('uitgevoerd_door', '') }}"></div>
+    </div>
+    <div class="veld"><label for="omschrijving">Omschrijving werkzaamheden</label>
+      <textarea id="omschrijving" name="omschrijving" placeholder="Bijv. bougie en luchtfilter vervangen, ketting geslepen">{{ request.form.get('omschrijving', '') }}</textarea></div>
+    <div class="veld-rij">
+      <div class="veld"><label for="kosten">Kosten (€)</label><input type="text" inputmode="decimal" id="kosten" name="kosten" value="{{ request.form.get('kosten', '') }}"></div>
+      {% if item.gebruikt_uren %}<div class="veld"><label for="urenstand">Urenstand</label><input type="text" inputmode="decimal" id="urenstand" name="urenstand" value="{{ request.form.get('urenstand', '') }}" placeholder="{{ item.urenstand|getal }}"></div>{% endif %}
+      <div class="veld"><label for="volgende_datum">Volgende datum</label><input type="date" id="volgende_datum" name="volgende_datum" value="{{ request.form.get('volgende_datum', '') }}">
+        <div class="hulp">Leeg = automatisch op basis van interval{% if item.keuring_interval_maanden %} ({{ item.keuring_interval_maanden }} mnd keuring){% endif %}{% if item.onderhoud_interval_maanden %} / {{ item.onderhoud_interval_maanden }} mnd onderhoud{% endif %}.</div></div>
+    </div>
+    <div class="veld" id="statusveld">
+      <label for="nieuwe_status">Status materieel na registratie</label>
+      <select id="nieuwe_status" name="nieuwe_status">
+        <option value="">Ongewijzigd ({{ item.status_label }})</option>
+        <option value="beschikbaar">Beschikbaar</option>
+        <option value="onderhoud">In onderhoud</option>
+        <option value="defect">Defect</option>
+      </select>
+    </div>
+
+    {% if open_meldingen %}
+    <fieldset>
+      <legend>Open meldingen afhandelen</legend>
+      {% for m in open_meldingen %}
+        <label class="vink" style="margin-bottom:.5rem"><input type="checkbox" name="meldingen_afhandelen" value="{{ m.id }}"> {{ m.gemeld_op|datum }} – {{ m.omschrijving }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">Registreren</button>
+    <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var soort = document.getElementById('soort');
+    function bij() {
+      var keuring = soort.value === 'keuring';
+      document.getElementById('keuringvelden').style.display = keuring ? '' : 'none';
+      document.getElementById('statusveld').style.display = keuring ? 'none' : '';
+    }
+    soort.addEventListener('change', bij); bij();
+  })();
+</script>
+{% endblock %}

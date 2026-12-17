@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Gebruiker{% endblock %}
+{% block inhoud %}
+{% set f = request.form if request.method == 'POST' else None %}
+{% macro w(naam) -%}{{ f.get(naam, '') if f else (gebruiker[naam] or '') }}{%- endmacro %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('beheer.gebruikers') }}">Gebruikers</a></div>
+    <h1>{{ gebruiker.naam or 'Nieuwe gebruiker' }}</h1>
+  </div>
+</div>
+<form method="post" class="kaart" style="max-width:760px">
+  {{ csrf() }}
+  <div class="kaart-body">
+    <div class="veld-rij">
+      <div class="veld"><label for="naam" class="verplicht">Naam</label><input type="text" id="naam" name="naam" required value="{{ w('naam') }}"></div>
+      <div class="veld"><label for="email" class="verplicht">E-mailadres (inlognaam)</label><input type="email" id="email" name="email" required value="{{ w('email') }}"></div>
+    </div>
+    <div class="veld-rij">
+      <div class="veld"><label for="telefoon">Telefoon</label><input type="tel" id="telefoon" name="telefoon" value="{{ w('telefoon') }}"></div>
+      <div class="veld"><label for="personeelsnummer">Personeelsnummer</label><input type="text" id="personeelsnummer" name="personeelsnummer" value="{{ w('personeelsnummer') }}"></div>
+      <div class="veld"><label for="functie">Functie</label><input type="text" id="functie" name="functie" value="{{ w('functie') }}"></div>
+    </div>
+    <div class="veld-rij">
+      <div class="veld"><label for="rol">Rol</label>
+        <select id="rol" name="rol">{% for k, v in ROLLEN.items() %}<option value="{{ k }}" {{ 'selected' if (f.get('rol') if f else gebruiker.rol) == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="standaard_locatie_id">Standaardlocatie</label>
+        <select id="standaard_locatie_id" name="standaard_locatie_id"><option value="">— geen —</option>
+          {% for l in locaties %}<option value="{{ l.id }}" {{ 'selected' if (f.get('standaard_locatie_id')|int if f else gebruiker.standaard_locatie_id) == l.id }}>{{ l.naam }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="veld"><label for="wachtwoord" class="{{ 'verplicht' if not gebruiker.id }}">{{ 'Wachtwoord' if not gebruiker.id else 'Nieuw wachtwoord' }}</label>
+      <input type="password" id="wachtwoord" name="wachtwoord" autocomplete="new-password" minlength="8" {{ 'required' if not gebruiker.id }}>
+      <div class="hulp">{{ 'Minimaal 8 tekens.' if not gebruiker.id else 'Leeg laten om het wachtwoord niet te wijzigen.' }}</div></div>
+    <div class="veld"><label class="vink"><input type="checkbox" name="actief" value="1" {{ 'checked' if (f.get('actief') if f else gebruiker.actief) }}> Account actief</label></div>
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">Opslaan</button>
+    <a class="knop" href="{{ url_for('beheer.gebruikers') }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

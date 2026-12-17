@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Materieel importeren{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.lijst') }}">Materieel</a></div>
+    <h1>Materieel importeren</h1>
+    <div class="sub">Bestaand materieelbestand inlezen vanuit Excel (opgeslagen als CSV).</div>
+  </div>
+</div>
+
+{% if resultaat %}
+<div class="kaart">
+  <div class="kaart-kop"><h2>Resultaat</h2></div>
+  <div class="kaart-body">
+    <p>{{ resultaat.toegevoegd }} toegevoegd, {{ resultaat.bijgewerkt }} bijgewerkt, {{ resultaat.fouten|length }} fout(en).</p>
+    {% if resultaat.fouten %}<ul class="tekst-rood klein">{% for f in resultaat.fouten %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+    <a class="knop" href="{{ url_for('materieel.lijst', sort='gewijzigd') }}">Bekijk materieellijst</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="raster raster-2">
+  <form class="kaart" method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <div class="kaart-kop"><h2>Bestand uploaden</h2></div>
+    <div class="kaart-body">
+      <div class="veld"><label for="bestand">CSV-bestand</label><input type="file" id="bestand" name="bestand" accept=".csv,text/csv" required></div>
+      <p class="klein tekst-grijs">Scheidingsteken ; of , wordt automatisch herkend. Bestaande codes worden bijgewerkt, nieuwe codes worden toegevoegd.
+        Onbekende categorieën en locaties worden automatisch aangemaakt.</p>
+      <button class="knop knop-primair" type="submit">Importeren</button>
+    </div>
+  </form>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Kolommen</h2><a href="{{ url_for('materieel.export') }}">Voorbeeld (huidige export)</a></div>
+    <div class="kaart-body">
+      <p class="klein">Gebruik dezelfde kolomnamen als de export. Alleen <strong>Naam</strong> is verplicht.</p>
+      <p class="klein mono">{% for _, label in velden %}{{ label }}{{ '; ' if not loop.last }}{% endfor %}</p>
+      <p class="klein tekst-grijs">Datums als dd-mm-jjjj, bedragen met komma (1.250,00). Keuringsplichtig: ja/nee.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, bron %}
+{% block titel %}Melding {{ item.code }}{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a></div>
+    <h1>Schade of defect melden</h1>
+    <div class="sub">{{ item.code }} · {{ item.naam }} {{ item.omschrijving }}</div>
+  </div>
+</div>
+<form method="post" class="kaart" style="max-width:640px">
+  {{ csrf() }}{{ bron() }}
+  <div class="kaart-body">
+    <div class="veld"><label for="soort">Soort melding</label>
+      <select id="soort" name="soort">{% for k, v in soorten.items() %}<option value="{{ k }}" {{ 'selected' if request.form.get('soort') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="veld"><label>Ernst</label>
+      <div style="display:grid;gap:.4rem">
+      {% for k, v in MELDING_ERNST.items() %}
+        <label class="vink"><input type="radio" name="ernst" value="{{ k }}" {{ 'checked' if (request.form.get('ernst') or 'middel') == k }}> {{ v }}</label>
+      {% endfor %}
+      </div>
+      <div class="hulp">Bij 'hoog' wordt het materieel direct op defect gezet.</div>
+    </div>
+    <div class="veld"><label for="omschrijving" class="verplicht">Omschrijving</label>
+      <textarea id="omschrijving" name="omschrijving" required placeholder="Wat is er aan de hand? Waar en wanneer is het gebeurd?">{{ request.form.get('omschrijving', '') }}</textarea></div>
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">Melding versturen</button>
+    <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

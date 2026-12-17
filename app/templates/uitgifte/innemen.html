@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, bron %}
+{% block titel %}Innemen {{ item.code }}{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a></div>
+    <h1>Innemen: {{ item.naam }}</h1>
+    <div class="sub">Uitgegeven aan {{ uitgifte.ontvanger }} op {{ uitgifte.uitgifte_op|datumtijd }}{% if uitgifte.project %} · {{ uitgifte.project }}{% endif %}</div>
+  </div>
+</div>
+
+<form method="post" class="kaart" style="max-width:720px">
+  {{ csrf() }}{{ bron() }}
+  <div class="kaart-body">
+    <div class="veld">
+      <label>Conditie bij inname</label>
+      <div style="display:grid;gap:.4rem">
+      {% for k, v in CONDITIES.items() %}
+        <label class="vink"><input type="radio" name="conditie" value="{{ k }}" {{ 'checked' if (request.form.get('conditie') or 'goed') == k }}> {{ v }}</label>
+      {% endfor %}
+      </div>
+      <div class="hulp">Bij 'beschadigd' of 'incompleet' wordt automatisch een melding aangemaakt.</div>
+    </div>
+    <div class="veld-rij">
+      <div class="veld"><label for="retour_locatie_id">Teruggebracht naar</label>
+        <select id="retour_locatie_id" name="retour_locatie_id">
+          {% for l in locaties %}<option value="{{ l.id }}" {{ 'selected' if (request.form.get('retour_locatie_id')|int or item.thuislocatie_id or current_user.standaard_locatie_id) == l.id }}>{{ l.naam }}</option>{% endfor %}
+        </select></div>
+      {% if item.gebruikt_uren %}
+      <div class="veld"><label for="urenstand">Urenstand bij inname</label>
+        <input type="text" inputmode="decimal" id="urenstand" name="urenstand" value="{{ request.form.get('urenstand', '') }}" placeholder="Vorige stand: {{ item.urenstand|getal }}"></div>
+      {% endif %}
+    </div>
+    <div class="veld"><label for="opmerking">Opmerking</label><textarea id="opmerking" name="opmerking" placeholder="Beschrijf eventuele schade of ontbrekende onderdelen">{{ request.form.get('opmerking', '') }}</textarea></div>
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">Innemen</button>
+    <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

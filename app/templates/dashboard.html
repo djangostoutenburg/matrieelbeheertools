@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, keuring %}
+{% block titel %}Overzicht{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <h1>Overzicht</h1>
+    <div class="sub">{{ vandaag.strftime('%d-%m-%Y') }} · ingelogd als {{ current_user.naam }}</div>
+  </div>
+</div>
+
+<div class="kerncijfers">
+  <a class="kerncijfer" href="{{ url_for('materieel.lijst') }}">
+    <div class="label">Materieel in bestand</div><div class="waarde">{{ actief_totaal }}</div></a>
+  <a class="kerncijfer" href="{{ url_for('materieel.lijst', status='beschikbaar') }}">
+    <div class="label">Beschikbaar</div><div class="waarde">{{ per_status.get('beschikbaar', 0) }}</div></a>
+  <a class="kerncijfer" href="{{ url_for('uitgifte.overzicht') }}">
+    <div class="label">Uitgegeven</div><div class="waarde">{{ per_status.get('uitgegeven', 0) }}</div></a>
+  <a class="kerncijfer {{ 'alarm' if te_laat_aantal }}" href="{{ url_for('uitgifte.overzicht', filter='te-laat') }}">
+    <div class="label">Retour te laat</div><div class="waarde">{{ te_laat_aantal }}</div></a>
+  <a class="kerncijfer {{ 'let-op' if per_status.get('defect') or per_status.get('onderhoud') }}" href="{{ url_for('onderhoud.planning') }}">
+    <div class="label">Defect / in onderhoud</div><div class="waarde">{{ per_status.get('defect', 0) + per_status.get('onderhoud', 0) }}</div></a>
+  <a class="kerncijfer {{ 'alarm' if keuring_verlopen }}" href="{{ url_for('materieel.lijst', keuring='verlopen') }}">
+    <div class="label">Keuring verlopen</div><div class="waarde">{{ keuring_verlopen }}</div></a>
+</div>
+
+{% if mijn_uitgiftes %}
+<div class="kaart">
+  <div class="kaart-kop"><h2>Bij mij in gebruik</h2><a href="{{ url_for('uitgifte.overzicht', filter='mijn') }}">Alles</a></div>
+  <div class="kaart-body vol tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Code</th><th>Materieel</th><th>Sinds</th><th>Retour</th><th></th></tr></thead>
+      <tbody>
+      {% for u in mijn_uitgiftes %}
+        <tr>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=u.materieel.id) }}">{{ u.materieel.code }}</a></td>
+          <td>{{ u.materieel.naam }}</td>
+          <td class="nowrap">{{ u.uitgifte_op|datum }}</td>
+          <td class="nowrap {{ 'tekst-rood' if u.is_te_laat }}">{{ u.verwacht_retour|datum or '-' }}</td>
+          <td class="r"><a class="knop knop-klein" href="{{ url_for('uitgifte.innemen', id=u.materieel.id) }}">Inleveren</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="raster raster-2" style="margin-bottom:1.25rem">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Retour te laat</h2><a href="{{ url_for('uitgifte.overzicht', filter='te-laat') }}">Alles</a></div>
+    <div class="kaart-body vol tabel-wrap">
+      {% if te_laat %}
+      <table class="tabel">
+        <thead><tr><th>Code</th><th>Materieel</th><th>Bij</th><th>Verwacht</th></tr></thead>
+        <tbody>
+        {% for u in te_laat %}
+          <tr>
+            <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=u.materieel.id) }}">{{ u.materieel.code }}</a></td>
+            <td>{{ u.materieel.naam }}</td>
+            <td>{{ u.ontvanger }}</td>
+            <td class="nowrap tekst-rood">{{ u.verwacht_retour|datum }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="leeg">Geen materieel te laat retour.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Keuringen binnenkort</h2><a href="{{ url_for('onderhoud.planning') }}">Planning</a></div>
+    <div class="kaart-body vol tabel-wrap">
+      {% if keuring_binnenkort %}
+      <table class="tabel">
+        <thead><tr><th>Code</th><th>Materieel</th><th>Keuren voor</th></tr></thead>
+        <tbody>
+        {% for m in keuring_binnenkort %}
+          <tr>
+            <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=m.id) }}">{{ m.code }}</a></td>
+            <td>{{ m.naam }}</td>
+            <td class="nowrap">{{ keuring(m) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="leeg">Geen keuringen in de komende periode.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Open meldingen</h2><a href="{{ url_for('meldingen.lijst') }}">Alles</a></div>
+    <div class="kaart-body vol tabel-wrap">
+      {% if open_meldingen %}
+      <table class="tabel">
+        <thead><tr><th>Code</th><th>Melding</th><th>Ernst</th><th>Datum</th></tr></thead>
+        <tbody>
+        {% for m in open_meldingen %}
+          <tr>
+            <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=m.materieel.id) }}">{{ m.materieel.code }}</a></td>
+            <td>{{ m.omschrijving|truncate(60) }}</td>
+            <td>{{ status(m.ernst, m.ernst|capitalize) }}</td>
+            <td class="nowrap">{{ m.gemeld_op|datum }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="leeg">Geen open meldingen.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Reserveringen komende 7 dagen</h2><a href="{{ url_for('reserveringen.lijst') }}">Planning</a></div>
+    <div class="kaart-body vol tabel-wrap">
+      {% if reserveringen %}
+      <table class="tabel">
+        <thead><tr><th>Code</th><th>Materieel</th><th>Voor</th><th>Periode</th></tr></thead>
+        <tbody>
+        {% for r in reserveringen %}
+          <tr>
+            <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=r.materieel.id) }}">{{ r.materieel.code }}</a></td>
+            <td>{{ r.materieel.naam }}</td>
+            <td>{{ r.gebruiker }}</td>
+            <td class="nowrap">{{ r.van|datum }} – {{ r.tot|datum }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="leeg">Geen reserveringen.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Recente activiteit</h2>{% if current_user.kan_beheren %}<a href="{{ url_for('beheer.logboek') }}">Logboek</a>{% endif %}</div>
+  {% include "_tijdlijn.html" %}
+</div>
+{% endblock %}

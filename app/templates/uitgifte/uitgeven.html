@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, bron %}
+{% block titel %}Uitgeven {{ item.code }}{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }}</a></div>
+    <h1>Uitgeven: {{ item.naam }}</h1>
+    <div class="sub">{{ item.code }} · {{ item.omschrijving }}</div>
+  </div>
+</div>
+
+{% if item.keuring_status == 'verlopen' %}
+  <div class="waarschuwing rood">De keuring is verlopen. Dit materieel mag niet worden uitgegeven.</div>
+{% elif item.keuring_status == 'binnenkort' %}
+  <div class="waarschuwing">Let op: keuring vervalt op {{ item.volgende_keuring|datum }}.</div>
+{% endif %}
+{% if reservering and reservering.gebruiker_id != current_user.id %}
+  <div class="waarschuwing">Gereserveerd voor {{ reservering.gebruiker }} ({{ reservering.van|datum }} – {{ reservering.tot|datum }}).</div>
+{% endif %}
+
+<form method="post" class="kaart" style="max-width:720px">
+  {{ csrf() }}{{ bron() }}
+  <div class="kaart-body">
+    {% if current_user.kan_beheren %}
+    <div class="veld-rij">
+      <div class="veld"><label for="medewerker_id">Aan medewerker</label>
+        <select id="medewerker_id" name="medewerker_id">
+          <option value="">— kies —</option>
+          {% for g in medewerkers %}<option value="{{ g.id }}" {{ 'selected' if (request.form.get('medewerker_id')|int) == g.id or (not request.form and reservering and reservering.gebruiker_id == g.id) }}>{{ g.naam }}</option>{% endfor %}
+        </select></div>
+      <div class="veld"><label for="relatie_id">Of aan externe partij</label>
+        <select id="relatie_id" name="relatie_id">
+          <option value="">— geen —</option>
+          {% for r in relaties %}<option value="{{ r.id }}" {{ 'selected' if (request.form.get('relatie_id')|int) == r.id }}>{{ r.naam }} ({{ r.type_label|lower }})</option>{% endfor %}
+        </select>
+        <div class="hulp">Bijv. onderaannemer of andere gemeente.</div></div>
+    </div>
+    {% else %}
+    <p>Wordt uitgegeven aan: <strong>{{ current_user.naam }}</strong></p>
+    {% endif %}
+    <div class="veld-rij">
+      <div class="veld"><label for="project_id">Project / werk</label>
+        <select id="project_id" name="project_id">
+          <option value="">— geen —</option>
+          {% for p in projecten %}<option value="{{ p.id }}" {{ 'selected' if (request.form.get('project_id')|int) == p.id or (not request.form and reservering and reservering.project_id == p.id) }}>{{ p }}</option>{% endfor %}
+        </select></div>
+      <div class="veld"><label for="bestemming_id">Gaat naar locatie</label>
+        <select id="bestemming_id" name="bestemming_id">
+          <option value="">— niet opgegeven —</option>
+          {% for l in locaties %}<option value="{{ l.id }}" {{ 'selected' if (request.form.get('bestemming_id')|int) == l.id }}>{{ l.naam }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="veld-rij">
+      <div class="veld"><label for="verwacht_retour">Verwachte retourdatum</label>
+        <input type="date" id="verwacht_retour" name="verwacht_retour" min="{{ vandaag|iso }}" value="{{ request.form.get('verwacht_retour') or (reservering.tot|iso if reservering else '') }}"></div>
+      {% if item.gebruikt_uren %}
+      <div class="veld"><label for="urenstand">Urenstand bij uitgifte</label>
+        <input type="text" inputmode="decimal" id="urenstand" name="urenstand" value="{{ request.form.get('urenstand') or (item.urenstand|getal) }}"></div>
+      {% endif %}
+    </div>
+    <div class="veld"><label for="opmerking">Opmerking</label><textarea id="opmerking" name="opmerking" placeholder="Bijv. inclusief 2 accu's en lader">{{ request.form.get('opmerking', '') }}</textarea></div>
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit" {{ 'disabled' if item.keuring_status == 'verlopen' }}>Uitgeven</button>
+    <a class="knop" href="{{ url_for('materieel.detail', id=item.id) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import paginering %}
+{% block titel %}Logboek{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div><h1>Logboek</h1><div class="sub">Volledige audittrail van alle mutaties. Regels met "QR" zijn via een scan geregistreerd.</div></div>
+</div>
+<div class="kaart">
+  <form class="filterbalk" method="get">
+    <div class="veld"><label for="gebruiker">Gebruiker</label>
+      <select id="gebruiker" name="gebruiker"><option value="">Alle</option>
+        {% for g in gebruikers %}<option value="{{ g.id }}" {{ 'selected' if request.args.get('gebruiker')|int == g.id }}>{{ g.naam }}</option>{% endfor %}</select></div>
+    <div class="veld"><label for="actie">Actie</label>
+      <select id="actie" name="actie"><option value="">Alle</option>
+        {% for a in acties %}<option value="{{ a }}" {{ 'selected' if request.args.get('actie') == a }}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="veld"><label for="van">Van</label><input type="date" id="van" name="van" value="{{ request.args.get('van', '') }}"></div>
+    <div class="veld"><label for="tot">Tot en met</label><input type="date" id="tot" name="tot" value="{{ request.args.get('tot', '') }}"></div>
+    <button class="knop" type="submit">Filter</button>
+  </form>
+  {% set logboek = pagina.items %}
+  {% include "_tijdlijn.html" %}
+  {{ paginering(pagina, 'beheer.logboek') }}
+</div>
+{% endblock %}

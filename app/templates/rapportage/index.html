@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titel %}Rapportages{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div><h1>Rapportages</h1><div class="sub">Bestand, inzet en kosten over de periode {{ van|datum }} t/m {{ tot|datum }}.</div></div>
+  <form class="acties" method="get">
+    <input type="date" name="van" value="{{ van|iso }}" style="width:auto" aria-label="Van">
+    <input type="date" name="tot" value="{{ tot|iso }}" style="width:auto" aria-label="Tot en met">
+    <button class="knop" type="submit">Toon</button>
+    <a class="knop" href="{{ url_for('rapportage.export_uitgiftes', van=van|iso, tot=tot|iso) }}">Uitgiftes CSV</a>
+    <a class="knop" href="{{ url_for('rapportage.export_onderhoud', van=van|iso, tot=tot|iso) }}">Onderhoud CSV</a>
+  </form>
+</div>
+
+<div class="raster raster-2" style="margin-bottom:1.25rem">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Bestand per categorie</h2><span class="klein tekst-grijs">Totale aanschafwaarde {{ totaal_waarde|euro }}</span></div>
+    <div class="kaart-body vol tabel-wrap">
+      <table class="tabel">
+        <thead><tr><th>Categorie</th><th class="r">Aantal</th><th class="r">Aanschafwaarde</th></tr></thead>
+        <tbody>{% for naam, aantal, waarde in per_categorie %}<tr><td>{{ naam or 'Zonder categorie' }}</td><td class="r">{{ aantal }}</td><td class="r nowrap">{{ waarde|euro }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Bestand per locatie</h2></div>
+    <div class="kaart-body vol tabel-wrap">
+      <table class="tabel">
+        <thead><tr><th>Locatie</th><th class="r">Aantal</th></tr></thead>
+        <tbody>{% for naam, aantal in per_locatie %}<tr><td>{{ naam or 'Onbekend' }}</td><td class="r">{{ aantal }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Inzet per project</h2><span class="klein tekst-grijs">Huurwaarde = interne dagprijs × dagen uitgegeven</span></div>
+  <div class="kaart-body vol tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Project</th><th class="r">Uitgiftes</th><th class="r">Materieeldagen</th><th class="r">Interne huurwaarde</th></tr></thead>
+      <tbody>{% for naam, p in per_project %}<tr><td>{{ naam }}</td><td class="r">{{ p.keer }}</td><td class="r">{{ p.dagen }}</td><td class="r nowrap">{{ p.huurwaarde|euro }}</td></tr>
+      {% else %}<tr><td colspan="4" class="leeg">Geen uitgiftes in deze periode.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+
+<div class="raster raster-2" style="margin-bottom:1.25rem">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Meest ingezet</h2></div>
+    <div class="kaart-body vol tabel-wrap">
+      <table class="tabel">
+        <thead><tr><th>Materieel</th><th class="r">Keer</th><th class="r">Dagen</th><th>Bezetting</th></tr></thead>
+        <tbody>{% for r in inzet %}
+          <tr><td><a class="mono" href="{{ url_for('materieel.detail', id=r.item.id) }}">{{ r.item.code }}</a> {{ r.item.naam }}</td>
+            <td class="r">{{ r.keer }}</td><td class="r">{{ r.dagen }}</td>
+            <td><div class="balk" title="{{ r.bezetting }}%"><span style="width:{{ r.bezetting }}%"></span></div></td></tr>
+        {% else %}<tr><td colspan="4" class="leeg">Geen gegevens.</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Onderhoudskosten</h2></div>
+    <div class="kaart-body vol tabel-wrap">
+      <table class="tabel">
+        <thead><tr><th>Soort</th><th class="r">Aantal</th><th class="r">Kosten</th></tr></thead>
+        <tbody>{% for soort, aantal, k in kosten %}<tr><td>{{ ONDERHOUD_SOORTEN.get(soort, soort) }}</td><td class="r">{{ aantal }}</td><td class="r nowrap">{{ k|euro }}</td></tr>
+        {% else %}<tr><td colspan="3" class="leeg">Geen kosten in deze periode.</td></tr>{% endfor %}</tbody>
+      </table>
+      {% if duurste %}
+      <table class="tabel" style="border-top:1px solid var(--lijn)">
+        <thead><tr><th>Hoogste kosten per stuk</th><th class="r">Totaal</th></tr></thead>
+        <tbody>{% for m, totaal in duurste %}<tr><td><a class="mono" href="{{ url_for('materieel.detail', id=m.id, tab='onderhoud') }}">{{ m.code }}</a> {{ m.naam }}</td><td class="r nowrap">{{ totaal|euro }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Niet gebruikt in de afgelopen 6 maanden</h2><span class="klein tekst-grijs">Kandidaten voor herverdeling of afstoten</span></div>
+  <div class="kaart-body vol tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Code</th><th>Materieel</th><th>Locatie</th><th class="r">Aanschafwaarde</th></tr></thead>
+      <tbody>{% for m in ongebruikt %}<tr><td class="mono"><a href="{{ url_for('materieel.detail', id=m.id) }}">{{ m.code }}</a></td><td>{{ m.naam }}</td><td>{{ m.huidige_locatie or '' }}</td><td class="r nowrap">{{ m.aankoopwaarde|euro }}</td></tr>
+      {% else %}<tr><td colspan="4" class="leeg">Al het materieel is recent gebruikt.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

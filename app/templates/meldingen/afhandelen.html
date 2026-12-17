@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, status %}
+{% block titel %}Melding behandelen{% endblock %}
+{% block inhoud %}
+{% set item = melding.materieel %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('meldingen.lijst') }}">Meldingen</a></div>
+    <h1>Melding behandelen</h1>
+    <div class="sub"><a href="{{ url_for('materieel.detail', id=item.id) }}">{{ item.code }} · {{ item.naam }}</a> · {{ status(item.status) }}</div>
+  </div>
+</div>
+<div class="raster raster-2">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Melding</h2>{{ status(melding.status, melding.status_label) }}</div>
+    <div class="kaart-body">
+      <dl class="gegevens">
+        <dt>Soort</dt><dd>{{ soorten.get(melding.soort, melding.soort) }}</dd>
+        <dt>Ernst</dt><dd>{{ melding.ernst_label }}</dd>
+        <dt>Gemeld door</dt><dd>{{ melding.gemeld_door or '-' }}</dd>
+        <dt>Gemeld op</dt><dd>{{ melding.gemeld_op|datumtijd }}</dd>
+        <dt>Omschrijving</dt><dd>{{ melding.omschrijving }}</dd>
+        {% if melding.afgehandeld_op %}<dt>Afgehandeld</dt><dd>{{ melding.afgehandeld_op|datumtijd }} door {{ melding.afgehandeld_door }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  <form method="post" class="kaart">
+    {{ csrf() }}
+    <div class="kaart-kop"><h2>Afhandeling</h2></div>
+    <div class="kaart-body">
+      <div class="veld"><label for="status">Status melding</label>
+        <select id="status" name="status">{% for k, v in MELDING_STATUS.items() %}<option value="{{ k }}" {{ 'selected' if melding.status == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="materieel_status">Status materieel</label>
+        <select id="materieel_status" name="materieel_status">
+          <option value="">Ongewijzigd ({{ item.status_label }})</option>
+          <option value="beschikbaar">Beschikbaar (gerepareerd)</option>
+          <option value="onderhoud">In onderhoud / reparatie</option>
+          <option value="afgeschreven">Afgeschreven</option>
+        </select></div>
+      <div class="veld"><label for="afhandeling">Toelichting</label>
+        <textarea id="afhandeling" name="afhandeling" placeholder="Bijv. naar dealer voor reparatie, onderdeel besteld">{{ melding.afhandeling or '' }}</textarea></div>
+      <p class="klein tekst-grijs">Reparatiekosten registreert u via <a href="{{ url_for('onderhoud.registreren', id=item.id, soort='reparatie') }}">onderhoud registreren</a>; daar kunt u de melding ook direct afsluiten.</p>
+    </div>
+    <div class="kaart-voet formulier-voet"><button class="knop knop-primair" type="submit">Opslaan</button></div>
+  </form>
+</div>
+{% endblock %}

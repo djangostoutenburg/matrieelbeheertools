@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titel %}Stamgegevens{% endblock %}
+{% block inhoud %}
+<div class="paginakop"><div><h1>Stamgegevens</h1><div class="sub">Basisgegevens die in het hele systeem worden gebruikt.</div></div></div>
+<div class="raster raster-3">
+  {% for soort, d in tabellen.items() %}
+  <a class="kaart" href="{{ url_for('beheer.stam_lijst', soort=soort) }}" style="color:inherit;display:block">
+    <div class="kaart-body">
+      <h2>{{ d.titel }} <span class="tekst-grijs" style="font-weight:400">({{ tellingen[soort] }})</span></h2>
+      <p class="klein tekst-grijs" style="margin:0">{{ d.uitleg }}</p>
+    </div>
+  </a>
+  {% endfor %}
+  {% if current_user.rol == 'beheerder' %}
+  <a class="kaart" href="{{ url_for('beheer.gebruikers') }}" style="color:inherit;display:block">
+    <div class="kaart-body">
+      <h2>Gebruikers <span class="tekst-grijs" style="font-weight:400">({{ tellingen.gebruikers }})</span></h2>
+      <p class="klein tekst-grijs" style="margin:0">Medewerkers, magazijn en beheerders met hun rechten.</p>
+    </div>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

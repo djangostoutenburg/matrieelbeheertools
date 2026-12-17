@@ -1,0 +1,16 @@
+{% set regels = activiteit if activiteit is defined else logboek %}
+{% if regels %}
+<ul class="tijdlijn">
+  {% for l in regels %}
+  <li>
+    <span class="wanneer">{{ l.tijdstip|datumtijd }}</span>
+    <span class="wat">
+      <strong>{{ l.actie|capitalize }}</strong>{% if l.via_qr %}<span class="qr-tag" title="Geregistreerd via QR-scan">QR</span>{% endif %}
+      {% if l.materieel and toon_materieel is not defined %} · <a href="{{ url_for('materieel.detail', id=l.materieel.id) }}">{{ l.materieel.code }} {{ l.materieel.naam }}</a>{% endif %}
+      {% if l.details %}<span class="detail"> — {{ l.details }}</span>{% endif %}
+      <span class="tekst-grijs klein"> · {{ l.gebruiker or 'systeem' }}</span>
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<div class="leeg">Nog geen activiteit.</div>{% endif %}

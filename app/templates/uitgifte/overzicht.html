@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import paginering %}
+{% block titel %}Uitgifte &amp; inname{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <h1>Uitgifte &amp; inname</h1>
+    <div class="sub">Wie heeft wat, sinds wanneer en tot wanneer.</div>
+  </div>
+  <div class="acties">
+    {% if current_user.kan_muteren %}<a class="knop knop-primair" href="{{ url_for('uitgifte.snel') }}">Meerdere stukken uitgeven</a>{% endif %}
+    {% if current_user.kan_beheren %}<a class="knop" href="{{ url_for('rapportage.export_uitgiftes') }}">Exporteer CSV</a>{% endif %}
+  </div>
+</div>
+
+<nav class="tabs">
+  {% for k, v in [('open','Openstaand'), ('te-laat','Te laat'), ('mijn','Bij mij'), ('alle','Alle (historie)')] %}
+  <a href="{{ url_for('uitgifte.overzicht', filter=k) }}" class="{{ 'actief' if filter_ == k }}">{{ v }}</a>
+  {% endfor %}
+</nav>
+
+<div class="kaart">
+  <form class="filterbalk" method="get">
+    <input type="hidden" name="filter" value="{{ filter_ }}">
+    <div class="veld"><label for="medewerker">Medewerker</label>
+      <select name="medewerker" id="medewerker"><option value="">Alle</option>
+        {% for g in medewerkers %}<option value="{{ g.id }}" {{ 'selected' if request.args.get('medewerker')|int == g.id }}>{{ g.naam }}</option>{% endfor %}</select></div>
+    <div class="veld"><label for="relatie">Externe partij</label>
+      <select name="relatie" id="relatie"><option value="">Alle</option>
+        {% for r in relaties %}<option value="{{ r.id }}" {{ 'selected' if request.args.get('relatie')|int == r.id }}>{{ r.naam }}</option>{% endfor %}</select></div>
+    <div class="veld"><label for="project">Project</label>
+      <select name="project" id="project"><option value="">Alle</option>
+        {% for p in projecten %}<option value="{{ p.id }}" {{ 'selected' if request.args.get('project')|int == p.id }}>{{ p }}</option>{% endfor %}</select></div>
+    <button class="knop" type="submit">Filter</button>
+  </form>
+  <div class="tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Code</th><th>Materieel</th><th>Aan</th><th class="verberg-mobiel">Project</th><th>Uitgegeven</th><th>Retour</th><th></th></tr></thead>
+      <tbody>
+      {% for u in pagina.items %}
+        <tr>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=u.materieel.id) }}">{{ u.materieel.code }}</a></td>
+          <td>{{ u.materieel.naam }}</td>
+          <td>{{ u.ontvanger }}</td>
+          <td class="verberg-mobiel">{{ u.project.nummer if u.project else '' }}</td>
+          <td class="nowrap">{{ u.uitgifte_op|datum }}</td>
+          <td class="nowrap">
+            {% if u.retour_op %}{{ u.retour_op|datum }} <span class="tekst-grijs klein">retour</span>
+            {% elif u.verwacht_retour %}<span class="{{ 'tekst-rood' if u.is_te_laat }}">{{ u.verwacht_retour|datum }}</span>
+            {% else %}<span class="tekst-grijs">open</span>{% endif %}
+          </td>
+          <td class="r">{% if not u.retour_op and (current_user.kan_beheren or u.medewerker_id == current_user.id) %}<a class="knop knop-klein" href="{{ url_for('uitgifte.innemen', id=u.materieel.id) }}">Innemen</a>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="leeg">Geen uitgiftes gevonden.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ paginering(pagina, 'uitgifte.overzicht') }}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12301e">
+  <title>{% block titel %}{% endblock %} · {{ organisatie_naam }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <main class="inhoud" style="margin:0 auto; max-width:600px">
+    {% with berichten = get_flashed_messages(with_categories=true) %}
+      {% for categorie, bericht in berichten %}<div class="flash flash-{{ categorie }}">{{ bericht }}</div>{% endfor %}
+    {% endwith %}
+    {% block inhoud %}{% endblock %}
+  </main>
+</body>
+</html>

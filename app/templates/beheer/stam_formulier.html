@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}{{ d.enkelvoud|capitalize }}{% endblock %}
+{% block inhoud %}
+{% set f = request.form if request.method == 'POST' else None %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('beheer.index') }}">Stamgegevens</a> / <a href="{{ url_for('beheer.stam_lijst', soort=soort) }}">{{ d.titel }}</a></div>
+    <h1>{{ ('Nieuwe ' ~ d.enkelvoud) if not obj.id else obj }}</h1>
+  </div>
+</div>
+<form method="post" class="kaart" style="max-width:760px">
+  {{ csrf() }}
+  <div class="kaart-body">
+    {% for naam, label, type_, extra in d.velden %}
+      {% set huidig = f.get(naam, '') if f else obj[naam] %}
+      <div class="veld">
+      {% if type_ == 'vinkje' %}
+        <label class="vink"><input type="checkbox" name="{{ naam }}" value="1" {{ 'checked' if huidig }}> {{ label }}</label>
+      {% else %}
+        <label for="{{ naam }}" class="{{ 'verplicht' if extra is sameas true }}">{{ label }}</label>
+        {% if type_ == 'tekst' %}<input type="text" id="{{ naam }}" name="{{ naam }}" value="{{ huidig if huidig is not none else '' }}" {{ 'required' if extra is sameas true }}>
+        {% elif type_ == 'tekstvak' %}<textarea id="{{ naam }}" name="{{ naam }}">{{ huidig or '' }}</textarea>
+        {% elif type_ == 'getal' %}<input type="number" id="{{ naam }}" name="{{ naam }}" value="{{ huidig if huidig is not none else '' }}">
+        {% elif type_ == 'datum' %}<input type="date" id="{{ naam }}" name="{{ naam }}" value="{{ huidig if f else huidig|iso }}">
+        {% elif type_ == 'keuze' %}<select id="{{ naam }}" name="{{ naam }}">{% for k, v in extra.items() %}<option value="{{ k }}" {{ 'selected' if huidig == k }}>{{ v }}</option>{% endfor %}</select>
+        {% elif type_ == 'relatie' %}<select id="{{ naam }}" name="{{ naam }}"><option value="">— geen —</option>
+          {% for o in keuzes[naam] %}<option value="{{ o.id }}" {{ 'selected' if (huidig|int if f else huidig) == o.id }}>{{ o }}</option>{% endfor %}</select>
+        {% endif %}
+      {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="kaart-voet formulier-voet">
+    <button class="knop knop-primair" type="submit">Opslaan</button>
+    <a class="knop" href="{{ url_for('beheer.stam_lijst', soort=soort) }}">Annuleren</a>
+  </div>
+</form>
+{% endblock %}

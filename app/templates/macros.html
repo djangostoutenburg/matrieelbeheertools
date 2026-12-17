@@ -1,0 +1,45 @@
+{% macro status(waarde, label=None) -%}
+  <span class="status status-{{ waarde }}">{{ label or STATUSSEN.get(waarde, waarde) }}</span>
+{%- endmacro %}
+
+{% macro keuring(item) -%}
+  {% set ks = item.keuring_status %}
+  {% if ks is none %}<span class="tekst-grijs">n.v.t.</span>
+  {% elif ks == 'verlopen' %}<span class="status status-verlopen">Verlopen{% if item.volgende_keuring %} {{ item.volgende_keuring|datum }}{% endif %}</span>
+  {% elif ks == 'binnenkort' %}<span class="status status-binnenkort">{{ item.volgende_keuring|datum }}</span>
+  {% else %}{{ item.volgende_keuring|datum }}{% endif %}
+{%- endmacro %}
+
+{% macro csrf() -%}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro bron() -%}
+  {% if request.values.get('bron') == 'qr' %}<input type="hidden" name="bron" value="qr">{% endif %}
+{%- endmacro %}
+
+{% macro paginering(pagina, endpoint) -%}
+  {% if pagina.pages > 1 %}
+  <div class="paginering">
+    <span>{{ pagina.total }} resultaten · pagina {{ pagina.page }} van {{ pagina.pages }}</span>
+    <span class="acties">
+      {% set args = request.args.to_dict() %}
+      {% if pagina.has_prev %}{% set _ = args.update({'pagina': pagina.prev_num}) %}<a class="knop knop-klein" href="{{ url_for(endpoint, **args) }}">Vorige</a>{% endif %}
+      {% if pagina.has_next %}{% set _ = args.update({'pagina': pagina.next_num}) %}<a class="knop knop-klein" href="{{ url_for(endpoint, **args) }}">Volgende</a>{% endif %}
+    </span>
+  </div>
+  {% else %}
+  <div class="paginering"><span>{{ pagina.total }} resultaten</span></div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro select(naam, opties, gekozen=None, leeg=None, label_attr=None) -%}
+  <select name="{{ naam }}" id="{{ naam }}">
+    {% if leeg is not none %}<option value="">{{ leeg }}</option>{% endif %}
+    {% if opties is mapping %}
+      {% for k, v in opties.items() %}<option value="{{ k }}" {{ 'selected' if gekozen == k }}>{{ v }}</option>{% endfor %}
+    {% else %}
+      {% for o in opties %}<option value="{{ o.id }}" {{ 'selected' if gekozen == o.id }}>{{ o[label_attr] if label_attr else o }}</option>{% endfor %}
+    {% endif %}
+  </select>
+{%- endmacro %}

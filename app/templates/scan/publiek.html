@@ -1,0 +1,16 @@
+{% extends "kaal.html" %}
+{% block titel %}{{ item.code }}{% endblock %}
+{% block inhoud %}
+<div class="scan-pagina">
+  <div class="scan-kop">
+    <div class="code">{{ item.code }}</div>
+    <h1>{{ item.naam }}</h1>
+    <p>Dit materieel is eigendom van <strong>{{ organisatie_naam }}</strong>.</p>
+    {% if item.thuislocatie %}
+    <p class="klein">Gevonden? Neem contact op met {{ item.thuislocatie.naam }}{% if item.thuislocatie.telefoon %}, telefoon <a href="tel:{{ item.thuislocatie.telefoon }}">{{ item.thuislocatie.telefoon }}</a>{% endif %}.</p>
+    {% endif %}
+  </div>
+  <a class="knop knop-primair knop-blok knop-groot" href="{{ url_for('auth.login', next=request.path) }}">Inloggen om te registreren</a>
+  <p class="klein tekst-grijs" style="margin-top:1rem;text-align:center">Medewerkers: log in om uitgifte, inname, onderhoud of schade te registreren.</p>
+</div>
+{% endblock %}

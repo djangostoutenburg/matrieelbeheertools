@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Profiel{% endblock %}
+{% block inhoud %}
+<div class="paginakop"><div><h1>Mijn profiel</h1></div></div>
+<div class="raster raster-2">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Gegevens</h2></div>
+    <div class="kaart-body">
+      <dl class="gegevens">
+        <dt>Naam</dt><dd>{{ current_user.naam }}</dd>
+        <dt>E-mail</dt><dd>{{ current_user.email }}</dd>
+        <dt>Rol</dt><dd>{{ current_user.rol_label }}</dd>
+        <dt>Functie</dt><dd>{{ current_user.functie or '-' }}</dd>
+        <dt>Telefoon</dt><dd>{{ current_user.telefoon or '-' }}</dd>
+        <dt>Standaardlocatie</dt><dd>{{ current_user.standaard_locatie or '-' }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Wachtwoord wijzigen</h2></div>
+    <div class="kaart-body">
+      <form method="post">
+        {{ csrf() }}
+        <div class="veld"><label for="huidig">Huidig wachtwoord</label><input type="password" id="huidig" name="huidig" autocomplete="current-password" required></div>
+        <div class="veld"><label for="nieuw">Nieuw wachtwoord</label><input type="password" id="nieuw" name="nieuw" autocomplete="new-password" minlength="8" required>
+          <div class="hulp">Minimaal 8 tekens.</div></div>
+        <div class="veld"><label for="herhaal">Herhaal nieuw wachtwoord</label><input type="password" id="herhaal" name="herhaal" autocomplete="new-password" required></div>
+        <button class="knop knop-primair" type="submit">Wijzigen</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

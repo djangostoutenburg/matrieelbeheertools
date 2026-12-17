@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, keuring %}
+{% block titel %}Onderhoud &amp; keuringen{% endblock %}
+{% macro tabel(items, datumveld, leeg) %}
+  {% if items %}
+  <table class="tabel">
+    <thead><tr><th>Code</th><th>Materieel</th><th class="verberg-mobiel">Locatie</th><th>Datum</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for m in items %}
+      <tr>
+        <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=m.id) }}">{{ m.code }}</a></td>
+        <td>{{ m.naam }} <span class="tekst-grijs klein">{{ m.omschrijving }}</span></td>
+        <td class="verberg-mobiel">{{ m.huidige_locatie or '' }}</td>
+        <td class="nowrap">{% if datumveld == 'keuring' %}{{ keuring(m) }}{% else %}{{ m[datumveld]|datum }}{% endif %}</td>
+        <td>{{ status(m.status) }}</td>
+        <td class="r">{% if current_user.kan_muteren %}<a class="knop knop-klein" href="{{ url_for('onderhoud.registreren', id=m.id, soort='keuring' if datumveld == 'keuring' else 'onderhoud') }}">Registreren</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="leeg">{{ leeg }}</div>{% endif %}
+{% endmacro %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <h1>Onderhoud &amp; keuringen</h1>
+    <div class="sub">Planning van periodieke keuringen (NEN 3140, hijs- en hefmiddelen, PBM) en onderhoud.</div>
+  </div>
+  <form class="acties" method="get">
+    <select name="categorie" style="width:auto"><option value="">Alle categorieën</option>
+      {% for c in categorieen %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('categorie')|int == c.id }}>{{ c.naam }}</option>{% endfor %}</select>
+    <select name="dagen" style="width:auto">
+      {% for d in [14, 30, 60, 90, 180] %}<option value="{{ d }}" {{ 'selected' if horizon == d }}>Komende {{ d }} dagen</option>{% endfor %}</select>
+    <button class="knop" type="submit">Toon</button>
+    {% if current_user.kan_beheren %}<a class="knop" href="{{ url_for('rapportage.export_onderhoud') }}">Exporteer CSV</a>{% endif %}
+  </form>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Keuring verlopen <span class="status status-verlopen">{{ keuring_verlopen|length }}</span></h2></div>
+  <div class="kaart-body vol tabel-wrap">{{ tabel(keuring_verlopen, 'keuring', 'Geen materieel met verlopen keuring.') }}</div>
+</div>
+<div class="kaart">
+  <div class="kaart-kop"><h2>Keuring binnen {{ horizon }} dagen <span class="status status-binnenkort">{{ keuring_binnenkort|length }}</span></h2></div>
+  <div class="kaart-body vol tabel-wrap">{{ tabel(keuring_binnenkort, 'keuring', 'Geen keuringen in deze periode.') }}</div>
+</div>
+<div class="raster raster-2" style="margin-bottom:1.25rem">
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Gepland onderhoud</h2></div>
+    <div class="kaart-body vol tabel-wrap">{{ tabel(onderhoud_gepland, 'volgend_onderhoud', 'Geen gepland onderhoud.') }}</div>
+  </div>
+  <div class="kaart">
+    <div class="kaart-kop"><h2>Defect of in onderhoud</h2></div>
+    <div class="kaart-body vol tabel-wrap">{{ tabel(in_onderhoud, 'gewijzigd_op', 'Alles is inzetbaar.') }}</div>
+  </div>
+</div>
+<div class="kaart">
+  <div class="kaart-kop"><h2>Recent geregistreerd</h2></div>
+  <div class="kaart-body vol tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Datum</th><th>Code</th><th>Soort</th><th>Omschrijving</th><th class="verberg-mobiel">Door</th><th class="r">Kosten</th></tr></thead>
+      <tbody>
+      {% for o in recent %}
+        <tr>
+          <td class="nowrap">{{ o.datum|datum }}</td>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=o.materieel.id, tab='onderhoud') }}">{{ o.materieel.code }}</a></td>
+          <td>{{ o.soort_label }}{% if o.resultaat %} {{ status(o.resultaat, o.resultaat_label) }}{% endif %}</td>
+          <td>{{ o.omschrijving or o.materieel.naam }}</td>
+          <td class="verberg-mobiel">{{ o.werkplaats or o.uitgevoerd_door or '' }}</td>
+          <td class="r nowrap">{{ o.kosten|euro }}</td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="leeg">Nog niets geregistreerd.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

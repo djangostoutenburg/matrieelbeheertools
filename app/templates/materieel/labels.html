@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>QR-labels · {{ organisatie_naam }}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #000; background: #e9ebe9; }
+  .balk { padding: 12px 16px; background: #12301e; color: #fff; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .balk button { padding: 6px 14px; font: inherit; cursor: pointer; }
+  .vel { background: #fff; margin: 16px auto; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .label { display: flex; align-items: center; gap: 2.5mm; overflow: hidden; padding: 2mm 3mm; }
+  .label img { flex: none; display: block; }
+  .label .tekst { min-width: 0; line-height: 1.15; }
+  .label .org { font-size: 6.5pt; text-transform: uppercase; letter-spacing: .04em; color: #333; }
+  .label .code { font-family: Consolas, "Liberation Mono", monospace; font-weight: 700; }
+  .label .naam { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .label .info { font-size: 6.5pt; color: #333; margin-top: .6mm; }
+
+  /* A4 24 labels: 3 x 8, 70 x 37,125 mm */
+  .a4-24 .vel { width: 210mm; height: 297mm; display: grid; grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37.125mm; page-break-after: always; }
+  .a4-24 .label img { width: 30mm; height: 30mm; }
+  .a4-24 .code { font-size: 11pt; } .a4-24 .naam { font-size: 8pt; }
+
+  /* A4 12 labels: 2 x 6, 105 x 49,5 mm */
+  .a4-12 .vel { width: 210mm; height: 297mm; display: grid; grid-template-columns: repeat(2, 105mm); grid-auto-rows: 49.5mm; page-break-after: always; }
+  .a4-12 .label { padding: 3mm 4mm; gap: 4mm; }
+  .a4-12 .label img { width: 42mm; height: 42mm; }
+  .a4-12 .code { font-size: 15pt; } .a4-12 .naam { font-size: 10pt; } .a4-12 .org { font-size: 8pt; } .a4-12 .info { font-size: 8pt; }
+
+  /* Losse labels voor labelprinter (62 x 29 mm) */
+  .los .vel { width: 62mm; height: 29mm; }
+  .los .label { width: 62mm; height: 29mm; padding: 1.5mm 2mm; }
+  .los .label img { width: 26mm; height: 26mm; }
+  .los .code { font-size: 10pt; } .los .naam { font-size: 7pt; }
+
+  .scherm-rand .label { outline: 1px dashed #ccc; outline-offset: -1px; }
+
+  @media print {
+    body { background: #fff; }
+    .balk { display: none; }
+    .vel { margin: 0; box-shadow: none; }
+    .scherm-rand .label { outline: none; }
+  }
+  {% if formaat == 'los' %}@page { size: 62mm 29mm; margin: 0; }{% else %}@page { size: A4; margin: 0; }{% endif %}
+</style>
+</head>
+<body class="{{ formaat }} scherm-rand">
+<div class="balk">
+  <strong>{{ items|length }} label(s)</strong>
+  <span>Formaat: {{ {'a4-24': 'A4, 24 per vel (70×37 mm)', 'a4-12': 'A4, 12 per vel (105×49,5 mm)', 'los': 'Losse labels 62×29 mm'}[formaat] }}</span>
+  <button onclick="window.print()">Afdrukken</button>
+  <span style="opacity:.8">Tip: druk af op 100% (niet "passend maken") en gebruik weerbestendige labels voor buitengebruik.</span>
+</div>
+{% set per_vel = {'a4-24': 24, 'a4-12': 12}.get(formaat, 1) %}
+{% for vel in items|batch(per_vel) %}
+<div class="vel">
+  {% for item in vel %}
+  <div class="label">
+    <img src="{{ qr_data(item) }}" alt="">
+    <div class="tekst">
+      <div class="org">{{ organisatie_naam }}</div>
+      <div class="code">{{ item.code }}</div>
+      <div class="naam">{{ item.naam }}{% if item.merk %} – {{ item.merk }}{% endif %}</div>
+      {% if formaat != 'los' %}<div class="info">Scan voor uitgifte, inname of melding</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p style="padding:2rem">Geen materieel geselecteerd.</p>
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Meerdere stukken uitgeven{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <div class="kruimel"><a href="{{ url_for('uitgifte.overzicht') }}">Uitgifte</a></div>
+    <h1>Meerdere stukken uitgeven</h1>
+    <div class="sub">Scan de QR-codes achter elkaar met een handscanner of vul de codes in (één per regel).</div>
+  </div>
+</div>
+<form method="post" class="kaart" style="max-width:860px">
+  {{ csrf() }}
+  <div class="kaart-body raster raster-2">
+    <div>
+      <div class="veld"><label for="codes" class="verplicht">Codes</label>
+        <textarea id="codes" name="codes" rows="12" class="mono" autofocus placeholder="MB-00001&#10;MB-00014&#10;…" required>{{ request.form.get('codes', '') }}</textarea>
+        <div class="hulp">Een gescande QR-link wordt automatisch omgezet naar de code.</div></div>
+    </div>
+    <div>
+      {% if current_user.kan_beheren %}
+      <div class="veld"><label for="medewerker_id">Aan medewerker</label>
+        <select id="medewerker_id" name="medewerker_id"><option value="">— kies —</option>
+          {% for g in medewerkers %}<option value="{{ g.id }}" {{ 'selected' if request.form.get('medewerker_id')|int == g.id }}>{{ g.naam }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="relatie_id">Of aan externe partij</label>
+        <select id="relatie_id" name="relatie_id"><option value="">— geen —</option>
+          {% for r in relaties %}<option value="{{ r.id }}" {{ 'selected' if request.form.get('relatie_id')|int == r.id }}>{{ r.naam }}</option>{% endfor %}</select></div>
+      {% endif %}
+      <div class="veld"><label for="project_id">Project</label>
+        <select id="project_id" name="project_id"><option value="">— geen —</option>
+          {% for p in projecten %}<option value="{{ p.id }}" {{ 'selected' if request.form.get('project_id')|int == p.id }}>{{ p }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="bestemming_id">Gaat naar locatie</label>
+        <select id="bestemming_id" name="bestemming_id"><option value="">— niet opgegeven —</option>
+          {% for l in locaties %}<option value="{{ l.id }}" {{ 'selected' if request.form.get('bestemming_id')|int == l.id }}>{{ l.naam }}</option>{% endfor %}</select></div>
+      <div class="veld"><label for="verwacht_retour">Verwachte retourdatum</label>
+        <input type="date" id="verwacht_retour" name="verwacht_retour" min="{{ vandaag|iso }}" value="{{ request.form.get('verwacht_retour', '') }}"></div>
+      <div class="veld"><label for="opmerking">Opmerking</label><input type="text" id="opmerking" name="opmerking" value="{{ request.form.get('opmerking', '') }}"></div>
+    </div>
+  </div>
+  <div class="kaart-voet formulier-voet"><button class="knop knop-primair" type="submit">Uitgeven</button></div>
+</form>
+{% endblock %}

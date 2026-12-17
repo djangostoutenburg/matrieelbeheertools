@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block titel %}Reserveringen{% endblock %}
+{% block inhoud %}
+<div class="paginakop">
+  <div>
+    <h1>Reserveringen</h1>
+    <div class="sub">Planning voor de komende twee weken. Reserveren doet u vanaf de pagina van het materieel.</div>
+  </div>
+  <div class="acties">
+    <a class="knop {{ 'knop-primair' if not request.args.get('mijn') }}" href="{{ url_for('reserveringen.lijst') }}">Alle</a>
+    <a class="knop {{ 'knop-primair' if request.args.get('mijn') }}" href="{{ url_for('reserveringen.lijst', mijn=1) }}">Mijn reserveringen</a>
+  </div>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Planning</h2></div>
+  <div class="kaart-body vol tabel-wrap">
+    {% if per_materieel %}
+    <table class="tabel planning">
+      <thead><tr><th>Materieel</th>
+        {% for d in dagen %}<th class="r {{ 'weekend' if d.weekday() >= 5 }}" style="padding:.3rem;text-align:center">{{ ['ma','di','wo','do','vr','za','zo'][d.weekday()] }}<br>{{ d.day }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for m, rs in per_materieel.items() %}
+        <tr>
+          <td class="nowrap"><a class="mono" href="{{ url_for('materieel.detail', id=m.id, tab='reserveringen') }}">{{ m.code }}</a> {{ m.naam }}</td>
+          {% for d in dagen %}
+            {% set r = (rs|selectattr('van', 'le', d)|selectattr('tot', 'ge', d)|list)|first %}
+            <td class="dag {{ 'bezet' if r }} {{ 'weekend' if d.weekday() >= 5 }}" title="{{ r.gebruiker if r else '' }}">{{ r.gebruiker.naam.split(' ')[0][:3] if r else '' }}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="leeg">Geen reserveringen.</div>{% endif %}
+  </div>
+</div>
+
+<div class="kaart">
+  <div class="kaart-kop"><h2>Lijst</h2></div>
+  <div class="kaart-body vol tabel-wrap">
+    <table class="tabel">
+      <thead><tr><th>Periode</th><th>Code</th><th>Materieel</th><th>Voor</th><th class="verberg-mobiel">Project</th><th class="verberg-mobiel">Opmerking</th><th></th></tr></thead>
+      <tbody>
+      {% for r in reserveringen %}
+        <tr>
+          <td class="nowrap">{{ r.van|datum }} – {{ r.tot|datum }}</td>
+          <td class="mono nowrap"><a href="{{ url_for('materieel.detail', id=r.materieel.id) }}">{{ r.materieel.code }}</a></td>
+          <td>{{ r.materieel.naam }}</td>
+          <td>{{ r.gebruiker }}</td>
+          <td class="verberg-mobiel">{{ r.project.nummer if r.project else '' }}</td>
+          <td class="verberg-mobiel">{{ r.opmerking or '' }}</td>
+          <td class="r nowrap">
+            {% if r.van <= vandaag and r.materieel.status == 'beschikbaar' and current_user.kan_muteren %}<a class="knop knop-klein" href="{{ url_for('uitgifte.uitgeven', id=r.materieel.id) }}">Uitgeven</a>{% endif %}
+            {% if r.gebruiker_id == current_user.id or current_user.kan_beheren %}
+            <form method="post" action="{{ url_for('reserveringen.annuleren', id=r.id) }}" style="display:inline" data-bevestig="Reservering annuleren?">{{ csrf() }}
+              <input type="hidden" name="terug" value="{{ request.full_path }}"><button class="link-knop gevaar klein">Annuleren</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="leeg">Geen reserveringen.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
