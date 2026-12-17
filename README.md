@@ -122,3 +122,10 @@ config.py          instellingen
 run.py             startpunt
 tests/             geautomatiseerde tests
 ```
+
+## Online versie (Claude)
+
+De map `claude-app/` bevat een zelfstandige versie die als Claude-artifact draait,
+met een gedeelde database. QR-codes verwijzen naar `<link>#<code>` (bijv. `#mb-00001`).
+Rollen volgen de deelrechten van het artifact: Editor = beheer, Contributor = medewerker,
+Viewer = alleen inzien.

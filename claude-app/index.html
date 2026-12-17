@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materieelbeheer</title>
+<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Registreer machines en gereedschap, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f3,#121714);--vlak:light-dark(#fff,#1a201c);--vlak2:light-dark(#fafbfa,#1f2622);
+--ink:light-dark(#1c2420,#e6ece8);--ink2:light-dark(#4a554f,#b4c0b9);--ink3:light-dark(#6b766f,#8e9a93);
+--lijn:light-dark(#d9dfdb,#2f3833);--lijn2:light-dark(#e9ede9,#262e29);
+--zij:#12301e;--zijink:#d5e2d9;--groen:light-dark(#2e6843,#7cc394);--groenk:light-dark(#2e6843,#2f7a4b);--groenbg:light-dark(#e6efe8,#1d3325);
+--rood:light-dark(#b42318,#ff8a80);--roodbg:light-dark(#fdecea,#3a1f1c);--oranje:light-dark(#9a3d06,#f6b26b);--oranjebg:light-dark(#fef4e6,#3a2a17);
+--blauw:light-dark(#1d5a99,#8ab8f0);--blauwbg:light-dark(#e8f0f9,#1a2a3d);--grijsbg:light-dark(#eef0ee,#262e29);--r:6px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+a{color:var(--groen);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.5rem;line-height:1.2;margin:0}h2{font-size:1rem;margin:0}
+.mono{font-family:ui-monospace,Consolas,"Liberation Mono",monospace;font-size:.92em}
+.app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+.zij{background:var(--zij);color:var(--zijink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:1rem 0}
+.merk{padding:0 1.2rem 1rem;border-bottom:1px solid #ffffff14;margin-bottom:.4rem}
+.merk b{display:block;color:#fff;font-size:1.02rem}.merk span{font-size:.78rem;color:#9fb5a7}
+.nav a{display:flex;justify-content:space-between;padding:.5rem 1.2rem;color:var(--zijink);border-left:3px solid transparent}
+.nav a:hover{background:#ffffff0d;text-decoration:none;color:#fff}
+.nav a.act{background:#ffffff14;border-left-color:#8fc79f;color:#fff}
+.nav .kop{padding:.9rem 1.2rem .3rem;font-size:.75rem;color:#8fa898}
+.teller{background:#c4432b;color:#fff;border-radius:10px;font-size:.72rem;padding:0 .45rem}
+.zijvoet{margin-top:auto;padding:1rem 1.2rem 0;border-top:1px solid #ffffff14;font-size:.82rem;color:#9fb5a7}
+.zijvoet b{color:#fff;display:block}
+.top{background:var(--vlak);border-bottom:1px solid var(--lijn);padding:.6rem 1.25rem;display:flex;gap:.6rem;align-items:center;position:sticky;top:0;z-index:5}
+.top form{flex:1;max-width:460px;display:flex;gap:.4rem}
+.menuknop{display:none}
+main{padding:1.25rem;max-width:1380px}
+.kopregel{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.1rem}
+.sub{color:var(--ink3);font-size:.9rem;margin-top:.2rem}
+.kruimel{font-size:.85rem;color:var(--ink3)}
+.rij{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.kaart{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r);margin-bottom:1.1rem;box-shadow:0 1px 2px #0000000d}
+.kkop{padding:.75rem 1rem;border-bottom:1px solid var(--lijn2);display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
+.kbody{padding:1rem}.kvoet{padding:.6rem 1rem;border-top:1px solid var(--lijn2);font-size:.9rem}
+.raster{display:grid;gap:1.1rem;grid-template-columns:repeat(2,minmax(0,1fr))}.raster>.kaart{margin:0}
+.raster21{display:grid;gap:1.1rem;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1.1rem}
+.cijfer{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r);padding:.8rem 1rem;color:inherit;display:block}
+a.cijfer:hover{text-decoration:none;border-color:var(--groen)}
+.cijfer small{font-size:.8rem;color:var(--ink3);display:block}.cijfer b{font-size:1.65rem;font-weight:600;line-height:1.2}
+.cijfer.alarm{border-left:4px solid var(--rood)}.cijfer.letop{border-left:4px solid var(--oranje)}
+.leeg{color:var(--ink3);padding:1rem;text-align:center;font-size:.92rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.55rem .75rem;text-align:left;border-bottom:1px solid var(--lijn2);vertical-align:top}
+th{font-weight:600;font-size:.8rem;color:var(--ink2);background:var(--vlak2);white-space:nowrap}
+tbody tr:hover{background:light-dark(#f3f7f4,#1d2520)}tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}.nw{white-space:nowrap}
+dl.geg{display:grid;grid-template-columns:minmax(120px,40%) 1fr;margin:0;font-size:.93rem}
+dl.geg dt{color:var(--ink3);padding:.35rem 0;border-bottom:1px solid var(--lijn2)}
+dl.geg dd{margin:0;padding:.35rem 0;border-bottom:1px solid var(--lijn2)}
+.st{display:inline-block;font-size:.76rem;font-weight:600;padding:.1rem .5rem;border-radius:3px;white-space:nowrap;background:var(--grijsbg);color:var(--ink2)}
+.st-beschikbaar,.st-ok,.st-goedgekeurd,.st-afgehandeld{background:var(--groenbg);color:var(--groen)}
+.st-uitgegeven,.st-behandeling{background:var(--blauwbg);color:var(--blauw)}
+.st-onderhoud,.st-binnenkort,.st-middel,.st-voorwaardelijk{background:var(--oranjebg);color:var(--oranje)}
+.st-defect,.st-vermist,.st-verlopen,.st-hoog,.st-open,.st-afgekeurd{background:var(--roodbg);color:var(--rood)}
+.rood{color:var(--rood)}.grijs{color:var(--ink3)}.klein{font-size:.85rem}
+.let{background:var(--oranjebg);color:var(--oranje);border:1px solid light-dark(#f5d6ad,#5a4020);padding:.65rem 1rem;border-radius:var(--r);margin-bottom:.8rem;font-size:.93rem}
+.let.r{background:var(--roodbg);color:var(--rood);border-color:light-dark(#f3c3bd,#5a2a25)}
+.melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#1c2420;color:#fff;padding:.75rem 1.1rem;border-radius:6px;z-index:60;max-width:92vw;box-shadow:0 6px 20px #0004}
+.melding.fout{background:#8a1c12}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--ink2);margin-bottom:.25rem}
+input,select,textarea{width:100%;padding:.55rem .65rem;border:1px solid light-dark(#c4ccc7,#3b4640);border-radius:var(--r);font:inherit;font-size:16px;color:inherit;background:var(--vlak)}
+input[type=checkbox],input[type=radio]{width:1.1rem;height:1.1rem;padding:0}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:2px solid var(--groen);outline-offset:1px}
+.veld{margin-bottom:.9rem}.hulp{font-size:.8rem;color:var(--ink3);margin-top:.2rem}
+.velden{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 1rem}
+.vink{display:flex;gap:.5rem;align-items:center;font-weight:400;color:var(--ink);font-size:.93rem}
+fieldset{border:1px solid var(--lijn);border-radius:var(--r);padding:.9rem .9rem .1rem;margin:0 0 1rem}
+legend{font-weight:600;padding:0 .4rem;font-size:.93rem}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:40px;padding:.45rem .95rem;border-radius:var(--r);border:1px solid light-dark(#c4ccc7,#3b4640);background:var(--vlak);color:var(--ink);font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.knop:hover{background:var(--vlak2);text-decoration:none}
+.knop.p{background:var(--groenk);border-color:var(--groenk);color:#fff}.knop.p:hover{filter:brightness(.93)}
+.knop.g{color:var(--rood);border-color:light-dark(#e7b3ad,#6a3530)}
+.knop.k{min-height:32px;padding:.2rem .6rem;font-size:.84rem}
+.knop.blok{width:100%;justify-content:flex-start;padding:.85rem 1rem;font-size:1rem}
+.knop[disabled]{opacity:.5;cursor:not-allowed}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;padding:.75rem 1rem;border-bottom:1px solid var(--lijn2)}
+.filters .veld{margin:0;flex:0 1 180px}.filters .veld.b{flex:1 1 220px}.filters label{font-size:.75rem}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--lijn);margin-bottom:1rem}
+.tabs a,.tabs button{padding:.5rem .9rem;color:var(--ink2);border:0;background:none;font:inherit;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .act{color:var(--groen);border-bottom-color:var(--groen);font-weight:600}
+.tijd{list-style:none;margin:0;padding:0}
+.tijd li{padding:.55rem 1rem;border-bottom:1px solid var(--lijn2);font-size:.9rem;display:flex;gap:.75rem}
+.tijd li:last-child{border:0}.tijd .w{color:var(--ink3);font-size:.8rem;white-space:nowrap;min-width:104px}
+.qr{text-align:center}.qr svg{width:180px;height:180px;background:#fff;padding:6px;border:1px solid var(--lijn2)}
+.qr .code{font-family:ui-monospace,Consolas,monospace;font-weight:700;margin-top:.3rem}
+.scan{max-width:560px;margin:0 auto}
+.scankop{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.acties{display:grid;gap:.55rem;margin-bottom:1rem}
+dialog{border:0;border-radius:8px;padding:0;width:min(680px,96vw);background:var(--vlak);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+dialog form{margin:0}.dkop{padding:1rem 1.1rem;border-bottom:1px solid var(--lijn2);display:flex;justify-content:space-between;align-items:center}
+.dbody{padding:1rem 1.1rem;max-height:70vh;overflow-y:auto}.dvoet{padding:.75rem 1.1rem;border-top:1px solid var(--lijn2);display:flex;gap:.5rem}
+.plan td.d{min-width:32px;padding:.3rem;text-align:center;font-size:.75rem}.plan td.bez{background:var(--blauwbg);color:var(--blauw);font-weight:600}
+.balk{height:8px;background:var(--lijn2);border-radius:4px;overflow:hidden;min-width:70px}.balk span{display:block;height:100%;background:var(--groen)}
+.laden{padding:3rem 1rem;text-align:center;color:var(--ink3)}
+@media(max-width:900px){.app{grid-template-columns:1fr}
+.zij{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;transform:translateX(-100%);transition:transform .2s}
+.app.open .zij{transform:none;box-shadow:0 0 40px #0006}.menuknop{display:inline-flex}
+main{padding:1rem .75rem}.raster,.raster21{grid-template-columns:1fr}.vm{display:none}.top{padding:.5rem .75rem}}
+@media(prefers-reduced-motion:reduce){.zij{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px .75rem;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.75em;color:var(--ink3);white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="zij">
+    <div class="merk"><b id="orgnaam">Materieelbeheer</b><span>Materieelbeheer</span></div>
+    <nav class="nav" id="nav">
+      <a href="#overzicht" data-r="overzicht">Overzicht</a>
+      <a href="#scannen" data-r="scannen">QR scannen</a>
+      <div class="kop">Materieel</div>
+      <a href="#materieel" data-r="materieel">Materieellijst</a>
+      <a href="#uitgifte" data-r="uitgifte">Uitgifte en inname</a>
+      <a href="#reserveringen" data-r="reserveringen">Reserveringen</a>
+      <a href="#onderhoud" data-r="onderhoud">Onderhoud en keuringen</a>
+      <a href="#meldingen" data-r="meldingen">Meldingen <span class="teller" id="tmeld" hidden></span></a>
+      <div class="kop">Beheer</div>
+      <a href="#rapportage" data-r="rapportage">Rapportage</a>
+      <a href="#stamgegevens" data-r="stamgegevens">Stamgegevens</a>
+    </nav>
+    <div class="zijvoet"><b id="ikNaam">&nbsp;</b><span id="ikRol"></span></div>
+  </aside>
+  <div>
+    <header class="top">
+      <button class="knop menuknop" type="button" id="menuknop">Menu</button>
+      <form id="zoekform"><input type="search" id="zoek" placeholder="Zoek code, naam, serienummer" aria-label="Zoeken"><button class="knop" type="submit">Zoek</button></form>
+      <span style="margin-left:auto" class="rij"><a class="knop p" href="#scannen">Scan QR</a><button class="knop vm" type="button" id="topnieuw" hidden>Nieuw materieel</button></span>
+    </header>
+    <main id="main"><div class="laden">Gegevens laden…</div></main>
+  </div>
+</div>
+<dialog id="dlg"><form id="dform" method="dialog"><div class="dkop"><h2 id="dtitel"></h2><button class="knop k" type="button" id="dsluit">Sluiten</button></div><div class="dbody" id="dbody"></div><div class="dvoet" id="dvoet"></div></form></dialog>
+<div class="melding" id="toast" hidden></div>
+<input type="file" id="importbestand" accept=".csv,text/csv" hidden>
+
+<script src="js/qrcode.js"></script>
+<script src="js/jsQR.js"></script>
+<script>
+{
+/* ------------------------------------------------------------------ basis */
+const LINK = 'https://claude.ai/artifact/NhvnBtvGoWyuemQoGrAmpJ';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const vandaag = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const plusDagen = (iso, n) => { const [y,m,d] = iso.split('-').map(Number); const t = new Date(y, m-1, d+n); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+const plusMaanden = (iso, n) => { const [y,m,d] = iso.split('-').map(Number); const laatste = new Date(y, m-1+n+1, 0).getDate(); const t = new Date(y, m-1+n, Math.min(d, laatste)); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+const dagVerschil = (a, b) => { const p = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d); }; return Math.round((p(b) - p(a)) / 864e5); };
+const fd = iso => iso ? iso.split('-').reverse().join('-') : '';
+const fdt = ms => { if (!ms) return ''; const d = new Date(ms); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fdms = ms => { if (!ms) return ''; const d = new Date(ms); return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`; };
+const isoVan = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const euro = v => (v === '' || v == null || isNaN(v)) ? '' : '€ ' + Number(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const getal = v => (v === '' || v == null || isNaN(v)) ? '' : Number(v).toLocaleString('nl-NL', {maximumFractionDigits:1});
+const num = s => { s = String(s ?? '').replace(/[€\s]/g, ''); if (!s) return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = Number(s); return isNaN(n) ? NaN : n; };
+const nieuwId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const STATUS = {beschikbaar:'Beschikbaar', uitgegeven:'Uitgegeven', onderhoud:'In onderhoud', defect:'Defect', vermist:'Vermist', afgeschreven:'Afgeschreven'};
+const EIGENDOM = {eigen:'Eigendom', huur:'Huur', lease:'Lease', bruikleen:'Bruikleen'};
+const LOCTYPE = {werf:'Gemeentewerf', depot:'Depot / bedrijfsterrein', magazijn:'Magazijn', bouwplaats:'Bouwplaats / project', voertuig:'Voertuig / bus', extern:'Externe locatie'};
+const RELTYPE = {onderaannemer:'Onderaannemer', opdrachtgever:'Opdrachtgever', gemeente:'Gemeente / overheid', verhuurder:'Verhuurder', leverancier:'Leverancier / dealer', werkplaats:'Werkplaats / keuringsinstantie', overig:'Overig'};
+const OSOORT = {keuring:'Keuring', onderhoud:'Periodiek onderhoud', reparatie:'Reparatie', inspectie:'Visuele inspectie'};
+const RESULTAAT = {goedgekeurd:'Goedgekeurd', voorwaardelijk:'Goedgekeurd onder voorwaarden', afgekeurd:'Afgekeurd'};
+const MSOORT = {defect:'Defect / storing', schade:'Schade', vermist:'Vermist / gestolen', incompleet:'Incompleet', veiligheid:'Onveilige situatie'};
+const ERNST = {laag:'Laag - kan blijven werken', middel:'Middel - beperkt inzetbaar', hoog:'Hoog - niet gebruiken'};
+const MSTATUS = {open:'Open', behandeling:'In behandeling', afgehandeld:'Afgehandeld'};
+const CONDITIE = {goed:'Goed', vuil:'Vuil / moet gereinigd', beschadigd:'Beschadigd', incompleet:'Incompleet'};
+const st = (k, label) => `<span class="st st-${esc(k)}">${esc(label ?? STATUS[k] ?? k)}</span>`;
+
+/* ------------------------------------------------------------------ toestand */
+const S = {
+  db: null, user: null, ik: null, magBeheren: false, magSchrijven: true, alleenLezen: false,
+  geladen: new Set(), timeout: false,
+  materieel: new Map(), uitgiftes: new Map(), onderhoud: new Map(), meldingen: new Map(), reserveringen: new Map(),
+  locaties: new Map(), categorieen: new Map(), relaties: new Map(), projecten: new Map(),
+  inst: {organisatie: '', prefix: 'MB', dagen: 30},
+  filter: {q: '', cat: '', status: '', loc: '', keuring: ''}, selectie: new Set(),
+  namen: new Map(), naamWacht: new Set(),
+};
+const COLL = ['materieel','uitgiftes','onderhoud','meldingen','reserveringen','locaties','categorieen','relaties','projecten'];
+
+function toast(tekst, fout) { const t = $('#toast'); t.textContent = tekst; t.className = 'melding' + (fout ? ' fout' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4000); }
+
+/* schrijfwachtrij: één schrijfactie tegelijk per document */
+const wacht = new Map();
+function schrijf(pad, fn) {
+  const vorige = wacht.get(pad) || Promise.resolve();
+  const p = vorige.catch(() => {}).then(fn);
+  wacht.set(pad, p);
+  return p.catch(e => {
+    if (e && e.code === 'invalid_argument' && !S.magBeheren) { S.alleenLezen = true; toast('U heeft alleen leesrechten op deze pagina.', true); }
+    else if (e && e.code === 'quota_exceeded') toast('De opslag is vol. Verwijder oude gegevens of neem contact op met de beheerder.', true);
+    else toast('Opslaan mislukt' + (e && e.message ? ': ' + e.message : '') + '.', true);
+    throw e;
+  });
+}
+const zet = (coll, id, data) => schrijf(coll + '/' + id, () => S.db.collection(coll).doc(id).set(data));
+const wijzig = (coll, id, data) => schrijf(coll + '/' + id, () => S.db.collection(coll).doc(id).update(data));
+const wis = (coll, id) => schrijf(coll + '/' + id, () => S.db.collection(coll).doc(id).delete());
+
+/* ------------------------------------------------------------------ namen */
+function naam(uid) {
+  if (!uid) return '';
+  if (S.namen.has(uid)) return S.namen.get(uid);
+  S.naamWacht.add(uid); clearTimeout(naam.t); naam.t = setTimeout(haalNamen, 30);
+  return '…';
+}
+async function haalNamen() {
+  const ids = [...S.naamWacht].slice(0, 64); S.naamWacht.clear();
+  if (!ids.length || !S.user) { ids.forEach(i => S.namen.set(i, 'Gebruiker')); return; }
+  try { const ps = await S.user.profiles(ids); ids.forEach(i => S.namen.set(i, (ps[i] && ps[i].name) || 'Gebruiker')); }
+  catch { ids.forEach(i => S.namen.set(i, 'Gebruiker')); }
+  document.querySelectorAll('[data-uid]').forEach(el => { if (S.namen.has(el.dataset.uid)) el.textContent = S.namen.get(el.dataset.uid); });
+}
+const persoon = uid => `<span data-uid="${esc(uid)}">${esc(naam(uid))}</span>`;
+function ontvanger(u) {
+  if (!u) return '';
+  if (u.aanType === 'user') return persoon(u.aan);
+  if (u.aanType === 'relatie') return esc(S.relaties.get(u.aan)?.naam || 'Externe partij');
+  return esc(u.aan);
+}
+const isMijn = u => u && u.aanType === 'user' && u.aan === S.ik;
+
+/* ------------------------------------------------------------------ afgeleiden */
+const lijst = coll => [...S[coll].values()];
+function keuringStatus(m) {
+  if (!m.keuringPlicht) return null;
+  if (!m.volgendeKeuring) return 'verlopen';
+  const d = dagVerschil(vandaag(), m.volgendeKeuring);
+  return d < 0 ? 'verlopen' : d <= (S.inst.dagen || 30) ? 'binnenkort' : 'ok';
+}
+function keuringCel(m) {
+  const k = keuringStatus(m);
+  if (!k) return '<span class="grijs">n.v.t.</span>';
+  if (k === 'verlopen') return st('verlopen', 'Verlopen' + (m.volgendeKeuring ? ' ' + fd(m.volgendeKeuring) : ''));
+  if (k === 'binnenkort') return st('binnenkort', fd(m.volgendeKeuring));
+  return esc(fd(m.volgendeKeuring));
+}
+const teLaat = u => u && !u.terug && u.retour && u.retour < vandaag();
+const openUitgifte = m => m.uitgifte ? S.uitgiftes.get(m.uitgifte) || null : null;
+const openMeldingen = id => lijst('meldingen').filter(x => x.item === id && x.status !== 'afgehandeld');
+const omschr = m => [m.merk, m.model].filter(Boolean).join(' ');
+const catNaam = id => S.categorieen.get(id)?.naam || '';
+const locNaam = id => S.locaties.get(id)?.naam || '';
+const projNaam = id => { const p = S.projecten.get(id); return p ? `${p.nummer} - ${p.naam}` : ''; };
+const itemLink = m => `<a class="mono" href="#${esc(m.id)}">${esc(m.code)}</a>`;
+const opties = (obj, gekozen, leeg) => (leeg != null ? `<option value="">${esc(leeg)}</option>` : '') + Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}"${k === gekozen ? ' selected' : ''}>${esc(v)}</option>`).join('');
+const optiesColl = (coll, gekozen, leeg, label) => (leeg != null ? `<option value="">${esc(leeg)}</option>` : '') + lijst(coll).sort((a, b) => (label ? label(a) : a.naam || '').localeCompare(label ? label(b) : b.naam || '')).map(x => `<option value="${esc(x.id)}"${x.id === gekozen ? ' selected' : ''}>${esc(label ? label(x) : x.naam)}</option>`).join('');
+
+function logRegel(m, actie, tekst) {
+  const log = Array.isArray(m.log) ? m.log.slice(-49) : [];
+  log.push({t: Date.now(), u: S.ik || '', a: actie, x: tekst || ''});
+  return log;
+}
+
+/* ------------------------------------------------------------------ QR */
+function qrSvg(tekst, maat) {
+  const q = qrcode(0, 'M'); q.addData(tekst); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 2} ${r + 2}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}"${maat ? ` width="${maat}" height="${maat}"` : ''} shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const qrLink = m => LINK + '#' + m.id;
+
+/* ------------------------------------------------------------------ dialoog */
+let dOpslaan = null;
+function dialoog(titel, body, knoppen, opslaan) {
+  $('#dtitel').textContent = titel;
+  $('#dbody').innerHTML = body;
+  $('#dvoet').innerHTML = knoppen ?? '<button class="knop p" type="submit">Opslaan</button><button class="knop" type="button" data-sluit>Annuleren</button>';
+  dOpslaan = opslaan;
+  const d = $('#dlg'); if (!d.open) d.showModal();
+  const f = d.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea'); if (f) f.focus();
+}
+const sluitDialoog = () => $('#dlg').close();
+$('#dsluit').addEventListener('click', sluitDialoog);
+$('#dvoet').addEventListener('click', e => { if (e.target.closest('[data-sluit]')) sluitDialoog(); });
+$('#dform').addEventListener('submit', async e => {
+  e.preventDefault(); if (!dOpslaan) return sluitDialoog();
+  const f = new FormData($('#dform')); const w = k => (f.get(k) ?? '').toString().trim();
+  const knop = $('#dvoet .knop.p'); if (knop) knop.disabled = true;
+  try { const r = await dOpslaan(w, f); if (r !== false) sluitDialoog(); }
+  catch (err) { if (err && err.gebruiker) toast(err.message, true); }
+  finally { if (knop) knop.disabled = false; }
+});
+const fout = tekst => { const e = new Error(tekst); e.gebruiker = true; return e; };
+const veld = (label, html, hulp, cls) => `<div class="veld ${cls || ''}"><label>${esc(label)}</label>${html}${hulp ? `<div class="hulp">${esc(hulp)}</div>` : ''}</div>`;
+const inp = (naam, waarde, extra) => `<input name="${naam}" value="${esc(waarde ?? '')}" ${extra || ''}>`;
+
+/* ------------------------------------------------------------------ routes */
+const ROUTES = {overzicht, materieel: materieelLijst, uitgifte: uitgifteView, reserveringen: reserveringenView, onderhoud: onderhoudView, meldingen: meldingenView, rapportage: rapportageView, stamgegevens: stamView, scannen: scanView};
+let huidige = '';
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'overzicht';
+  huidige = h;
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('act', a.dataset.r === h || (a.dataset.r === 'materieel' && S.materieel.has(h))));
+  $('#app').classList.remove('open');
+  teken(true);
+  window.scrollTo(0, 0);
+}
+function teken(nieuw) {
+  const main = $('#main');
+  if (S.geladen.size < COLL.length && !S.timeout) { main.innerHTML = '<div class="laden">Gegevens laden…</div>'; return; }
+  const act = document.activeElement;
+  if (!nieuw && act && main.contains(act) && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && act.closest('[data-vast]')) {
+    const res = $('#resultaat'); if (res && ROUTES[huidige]?.resultaat) { res.innerHTML = ROUTES[huidige].resultaat(); return; }
+  }
+  if (!nieuw && act && main.contains(act) && /INPUT|TEXTAREA|SELECT/.test(act.tagName)) { uitgesteld = true; return; }
+  const f = ROUTES[huidige];
+  if (f) main.innerHTML = f();
+  else if (S.materieel.has(huidige)) main.innerHTML = itemView(S.materieel.get(huidige));
+  else if (/^[a-z]+-\d+$/.test(huidige)) main.innerHTML = `<div class="kaart"><div class="kbody"><h1>Niet gevonden</h1><p>Er is geen materieel met code ${esc(huidige.toUpperCase())}.</p><a class="knop" href="#materieel">Naar de materieellijst</a></div></div>`;
+  else main.innerHTML = overzicht();
+  const n = lijst('meldingen').filter(x => x.status !== 'afgehandeld').length;
+  $('#tmeld').hidden = !n; $('#tmeld').textContent = n;
+  $('#orgnaam').textContent = S.inst.organisatie || 'Materieelbeheer';
+}
+window.addEventListener('hashchange', route);
+$('#menuknop').addEventListener('click', e => { e.stopPropagation(); $('#app').classList.toggle('open'); });
+document.addEventListener('click', e => { if ($('#app').classList.contains('open') && !e.target.closest('.zij')) $('#app').classList.remove('open'); });
+$('#zoekform').addEventListener('submit', e => {
+  e.preventDefault(); const q = $('#zoek').value.trim(); if (!q) return;
+  const m = zoekItem(q);
+  if (m) location.hash = m.id; else { S.filter.q = q; location.hash === '#materieel' ? teken(true) : location.hash = 'materieel'; }
+  $('#zoek').value = '';
+});
+function zoekItem(waarde) {
+  waarde = waarde.trim(); const h = waarde.match(/#([a-z0-9-]+)\s*$/i);
+  const sleutel = (h ? h[1] : waarde).toLowerCase();
+  if (S.materieel.has(sleutel)) return S.materieel.get(sleutel);
+  return lijst('materieel').find(m => (m.serienummer || '').toLowerCase() === sleutel) || null;
+}
+
+/* ================================================================== VIEWS */
+function overzicht() {
+  const ms = lijst('materieel'), v = vandaag();
+  const tel = s => ms.filter(m => m.status === s).length;
+  const actief = ms.filter(m => m.status !== 'afgeschreven');
+  const open = lijst('uitgiftes').filter(u => !u.terug);
+  const laat = open.filter(teLaat).sort((a, b) => a.retour.localeCompare(b.retour));
+  const verlopen = actief.filter(m => keuringStatus(m) === 'verlopen');
+  const binnenkort = actief.filter(m => keuringStatus(m) === 'binnenkort').sort((a, b) => a.volgendeKeuring.localeCompare(b.volgendeKeuring));
+  const meld = lijst('meldingen').filter(x => x.status !== 'afgehandeld').sort((a, b) => b.op - a.op);
+  const mijn = open.filter(isMijn);
+  const res = lijst('reserveringen').filter(r => r.tot >= v && r.van <= plusDagen(v, 7)).sort((a, b) => a.van.localeCompare(b.van));
+  const act = ms.flatMap(m => (m.log || []).map(l => ({...l, m}))).sort((a, b) => b.t - a.t).slice(0, 15);
+  const leegDb = !ms.length;
+  return `
+  <div class="kopregel"><div><h1>Overzicht</h1><div class="sub">${fd(v)}${S.ik ? ' · ingelogd als ' + persoon(S.ik) : ''}</div></div></div>
+  ${leegDb ? `<div class="let">Er is nog geen materieel geregistreerd.${S.magBeheren ? ' Begin met <a href="#stamgegevens">stamgegevens</a> (locaties en categorieën) en voeg daarna materieel toe of importeer een CSV-bestand.' : ' De beheerder kan materieel toevoegen.'}</div>` : ''}
+  <div class="cijfers">
+    <a class="cijfer" href="#materieel"><small>Materieel in bestand</small><b>${actief.length}</b></a>
+    <a class="cijfer" href="#materieel" data-f="status=beschikbaar"><small>Beschikbaar</small><b>${tel('beschikbaar')}</b></a>
+    <a class="cijfer" href="#uitgifte"><small>Uitgegeven</small><b>${tel('uitgegeven')}</b></a>
+    <a class="cijfer ${laat.length ? 'alarm' : ''}" href="#uitgifte"><small>Retour te laat</small><b>${laat.length}</b></a>
+    <a class="cijfer ${tel('defect') + tel('onderhoud') ? 'letop' : ''}" href="#onderhoud"><small>Defect of in onderhoud</small><b>${tel('defect') + tel('onderhoud')}</b></a>
+    <a class="cijfer ${verlopen.length ? 'alarm' : ''}" href="#onderhoud"><small>Keuring verlopen</small><b>${verlopen.length}</b></a>
+  </div>
+  ${mijn.length ? kaart('Bij mij in gebruik', tabel(['Code', 'Materieel', 'Sinds', 'Retour', ''], mijn.map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), fdms(u.sinds), `<span class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour) || '-'}</span>`, `<button class="knop k" data-actie="innemen" data-id="${esc(m.id)}">Inleveren</button>`] : null; }).filter(Boolean))) : ''}
+  <div class="raster" style="margin-bottom:1.1rem">
+    ${kaart('Retour te laat', laat.length ? tabel(['Code', 'Materieel', 'Bij', 'Verwacht'], laat.slice(0, 10).map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), ontvanger(u), `<span class="rood">${fd(u.retour)}</span>`] : null; }).filter(Boolean)) : '<div class="leeg">Niets te laat retour.</div>', '<a href="#uitgifte">Alles</a>')}
+    ${kaart('Keuringen binnenkort', binnenkort.length ? tabel(['Code', 'Materieel', 'Keuren voor'], binnenkort.slice(0, 10).map(m => [itemLink(m), esc(m.naam), keuringCel(m)])) : '<div class="leeg">Geen keuringen in de komende periode.</div>', '<a href="#onderhoud">Planning</a>')}
+    ${kaart('Open meldingen', meld.length ? tabel(['Code', 'Melding', 'Ernst', 'Datum'], meld.slice(0, 8).map(x => { const m = S.materieel.get(x.item); return [m ? itemLink(m) : '', esc(x.tekst), st(x.ernst, x.ernst), fdms(x.op)]; })) : '<div class="leeg">Geen open meldingen.</div>', '<a href="#meldingen">Alles</a>')}
+    ${kaart('Reserveringen komende 7 dagen', res.length ? tabel(['Code', 'Materieel', 'Voor', 'Periode'], res.slice(0, 8).map(r => { const m = S.materieel.get(r.item); return m ? [itemLink(m), esc(m.naam), persoon(r.door), `${fd(r.van)} – ${fd(r.tot)}`] : null; }).filter(Boolean)) : '<div class="leeg">Geen reserveringen.</div>', '<a href="#reserveringen">Planning</a>')}
+  </div>
+  ${kaart('Recente activiteit', tijdlijn(act, true))}`;
+}
+const kaart = (titel, inhoud, rechts) => `<div class="kaart"><div class="kkop"><h2>${esc(titel)}</h2>${rechts || ''}</div><div class="scroll">${inhoud}</div></div>`;
+const tabel = (kop, rijen, cls) => `<table class="${cls ?? 'stack'}"><thead><tr>${kop.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rijen.map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function tijdlijn(regels, metItem) {
+  if (!regels.length) return '<div class="leeg">Nog geen activiteit.</div>';
+  return `<ul class="tijd">${regels.map(l => `<li><span class="w">${fdt(l.t)}</span><span><b>${esc(l.a)}</b>${metItem && l.m ? ' · ' + itemLink(l.m) + ' ' + esc(l.m.naam) : ''}${l.x ? ' — ' + esc(l.x) : ''} <span class="grijs klein">· ${l.u ? persoon(l.u) : 'onbekend'}</span></span></li>`).join('')}</ul>`;
+}
+
+/* ------------------------------------------------------------------ materieellijst */
+function gefilterd() {
+  const f = S.filter, q = f.q.toLowerCase();
+  return lijst('materieel').filter(m =>
+    (!q || [m.code, m.naam, m.merk, m.model, m.serienummer, m.kenteken].some(x => (x || '').toLowerCase().includes(q))) &&
+    (f.status ? m.status === f.status : m.status !== 'afgeschreven') &&
+    (!f.cat || m.categorie === f.cat) && (!f.loc || m.locatie === f.loc) &&
+    (!f.keuring || keuringStatus(m) === f.keuring)
+  ).sort((a, b) => a.code.localeCompare(b.code, 'nl', {numeric: true}));
+}
+function materieelLijst() {
+  const f = S.filter;
+  return `
+  <div class="kopregel"><div><h1>Materieel</h1><div class="sub">Machines, gereedschap en hulpmiddelen.</div></div>
+    <div class="rij">${S.magBeheren ? '<button class="knop" data-actie="importeren">Importeren (CSV)</button>' : ''}<button class="knop" data-actie="exporteren">Exporteren (CSV)</button>${S.magBeheren ? '<button class="knop p" data-actie="nieuw">Nieuw materieel</button>' : ''}</div></div>
+  <div class="kaart">
+    <div class="filters" data-vast>
+      <div class="veld b"><label for="fq">Zoeken</label><input type="search" id="fq" data-filter="q" value="${esc(f.q)}" placeholder="Code, naam, merk, serienummer"></div>
+      <div class="veld"><label for="fc">Categorie</label><select id="fc" data-filter="cat">${optiesColl('categorieen', f.cat, 'Alle')}</select></div>
+      <div class="veld"><label for="fs">Status</label><select id="fs" data-filter="status">${opties(STATUS, f.status, 'Alle behalve afgeschreven')}</select></div>
+      <div class="veld"><label for="fl">Locatie</label><select id="fl" data-filter="loc">${optiesColl('locaties', f.loc, 'Alle')}</select></div>
+      <div class="veld"><label for="fk">Keuring</label><select id="fk" data-filter="keuring">${opties({verlopen:'Verlopen', binnenkort:'Binnenkort'}, f.keuring, 'Alle')}</select></div>
+    </div>
+    <div id="resultaat">${materieelLijst.resultaat()}</div>
+  </div>`;
+}
+materieelLijst.resultaat = () => {
+  const r = gefilterd();
+  const rijen = r.map(m => `<tr><td><input type="checkbox" data-sel="${esc(m.id)}" ${S.selectie.has(m.id) ? 'checked' : ''} aria-label="Selecteer ${esc(m.code)}"></td><td class="nw">${itemLink(m)}</td><td>${esc(m.naam)}${m.aantal > 1 ? ` <span class="grijs klein">(${m.aantal} st.)</span>` : ''}</td><td>${esc(omschr(m))}</td><td>${esc(catNaam(m.categorie))}</td><td>${esc(locNaam(m.locatie))}</td><td>${st(m.status)}</td><td class="nw">${keuringCel(m)}</td></tr>`).join('');
+  return `<div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" data-selalles aria-label="Alles selecteren"></th><th>Code</th><th>Naam</th><th>Merk / type</th><th>Categorie</th><th>Locatie</th><th>Status</th><th>Keuring</th></tr></thead><tbody>${rijen || '<tr><td colspan="8" class="leeg">Geen materieel gevonden.</td></tr>'}</tbody></table></div>
+  <div class="kvoet rij"><span class="grijs">${r.length} stuks · ${S.selectie.size} geselecteerd</span><button class="knop k" data-actie="labels" ${S.selectie.size ? '' : 'disabled'}>QR-labels van selectie</button><button class="knop k" data-actie="labelsalles" ${r.length ? '' : 'disabled'}>QR-labels van alles in deze lijst</button></div>`;
+};
+
+/* ------------------------------------------------------------------ item */
+function itemView(m) {
+  const u = openUitgifte(m), ks = keuringStatus(m), meld = openMeldingen(m.id);
+  const tab = itemView.tab || 'historie';
+  const uitg = lijst('uitgiftes').filter(x => x.item === m.id).sort((a, b) => b.sinds - a.sinds);
+  const ond = lijst('onderhoud').filter(x => x.item === m.id).sort((a, b) => b.datum.localeCompare(a.datum));
+  const mel = lijst('meldingen').filter(x => x.item === m.id).sort((a, b) => b.op - a.op);
+  const res = lijst('reserveringen').filter(x => x.item === m.id && x.tot >= vandaag()).sort((a, b) => a.van.localeCompare(b.van));
+  const kanUit = m.status === 'beschikbaar' && ks !== 'verlopen';
+  const tabs = {historie:'Historie', uitgiftes:'Uitgiftes', onderhoud:'Onderhoud en keuringen', meldingen:'Meldingen', reserveringen:'Reserveringen'};
+  let inhoud = '';
+  if (tab === 'historie') inhoud = tijdlijn([...(m.log || [])].reverse(), false);
+  if (tab === 'uitgiftes') inhoud = uitg.length ? tabel(['Uitgegeven', 'Aan', 'Project', 'Retour', 'Conditie', 'Opmerking'], uitg.map(x => [fdt(x.sinds), ontvanger(x), esc(projNaam(x.project)), x.terug ? fdt(x.terug) : st('uitgegeven', 'Nog uit'), esc(CONDITIE[x.conditie] || ''), esc(x.opmIn || x.opm || '')])) : '<div class="leeg">Nog niet uitgegeven geweest.</div>';
+  if (tab === 'onderhoud') inhoud = ond.length ? tabel(['Datum', 'Soort', 'Omschrijving', 'Door', 'Kosten', ''], ond.map(o => [fd(o.datum), esc(OSOORT[o.soort]) + (o.resultaat ? '<br>' + st(o.resultaat, RESULTAAT[o.resultaat]) : ''), esc(o.omschrijving || '') + (o.certificaat ? `<div class="klein grijs">Certificaat ${esc(o.certificaat)}</div>` : ''), esc(S.relaties.get(o.werkplaats)?.naam || o.door || ''), `<span class="nw">${euro(o.kosten)}</span>`, S.magBeheren ? `<button class="knop k g" data-actie="wisonderhoud" data-id="${esc(o.id)}">Verwijder</button>` : ''])) : '<div class="leeg">Geen onderhoud of keuringen geregistreerd.</div>';
+  if (tab === 'meldingen') inhoud = mel.length ? tabel(['Datum', 'Melding', 'Ernst', 'Status', 'Gemeld door'], mel.map(x => [fdms(x.op), esc(x.tekst) + (x.afhandeling ? `<div class="klein grijs">${esc(x.afhandeling)}</div>` : ''), st(x.ernst, x.ernst), S.magBeheren ? `<a href="#" data-actie="afhandelen" data-id="${esc(x.id)}">${st(x.status, MSTATUS[x.status])}</a>` : st(x.status, MSTATUS[x.status]), persoon(x.door)])) : '<div class="leeg">Geen meldingen.</div>';
+  if (tab === 'reserveringen') inhoud = res.length ? tabel(['Periode', 'Voor', 'Project', 'Opmerking', ''], res.map(r => [`${fd(r.van)} – ${fd(r.tot)}`, persoon(r.door), esc(projNaam(r.project)), esc(r.opm || ''), (r.door === S.ik || S.magBeheren) ? `<button class="knop k g" data-actie="annuleer" data-id="${esc(r.id)}">Annuleren</button>` : ''])) : '<div class="leeg">Geen actuele reserveringen.</div>';
+
+  const mag = S.magSchrijven && !S.alleenLezen;
+  return `
+  <div class="kopregel"><div><div class="kruimel"><a href="#materieel">Materieel</a> / ${esc(catNaam(m.categorie) || 'Zonder categorie')}</div>
+    <h1><span class="mono">${esc(m.code)}</span> · ${esc(m.naam)}</h1>
+    <div class="sub">${esc(omschr(m))}${m.serienummer ? ' · SN ' + esc(m.serienummer) : ''} &nbsp;${st(m.status)}</div></div>
+  </div>
+  ${ks === 'verlopen' ? `<div class="let r">De keuring is verlopen${m.volgendeKeuring ? ' sinds ' + fd(m.volgendeKeuring) : ''}. Niet uitgeven of gebruiken tot het opnieuw is goedgekeurd.</div>` : ks === 'binnenkort' ? `<div class="let">Keuring vervalt op ${fd(m.volgendeKeuring)}. Plan tijdig een keuring in.</div>` : ''}
+  ${meld.map(x => `<div class="let ${x.ernst === 'hoog' ? 'r' : ''}">Open melding (${esc(x.ernst)}) van ${fdms(x.op)}: ${esc(x.tekst)}${S.magBeheren ? ` — <a href="#" data-actie="afhandelen" data-id="${esc(x.id)}">afhandelen</a>` : ''}</div>`).join('')}
+  <div class="raster21">
+    <div>
+      ${u ? `<div class="kaart"><div class="kkop"><h2>In gebruik</h2></div><div class="kbody"><dl class="geg">
+        <dt>Bij</dt><dd><b>${ontvanger(u)}</b></dd><dt>Sinds</dt><dd>${fdt(u.sinds)} · uitgegeven door ${persoon(u.door)}</dd>
+        ${u.project ? `<dt>Project</dt><dd>${esc(projNaam(u.project))}</dd>` : ''}${u.bestemming ? `<dt>Bestemming</dt><dd>${esc(locNaam(u.bestemming))}</dd>` : ''}
+        <dt>Verwacht retour</dt><dd class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour) || 'Niet opgegeven'}${teLaat(u) ? ' (te laat)' : ''}</dd>
+        ${u.opm ? `<dt>Opmerking</dt><dd>${esc(u.opm)}</dd>` : ''}</dl></div></div>` : ''}
+      ${mag ? `<div class="kaart"><div class="kbody acties" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        ${u ? ((S.magBeheren || isMijn(u)) ? `<button class="knop p blok" data-actie="innemen" data-id="${esc(m.id)}">Innemen / inleveren</button>` : '') :
+          kanUit ? `<button class="knop p blok" data-actie="uitgeven" data-id="${esc(m.id)}">${S.magBeheren ? 'Uitgeven' : 'Meenemen op mijn naam'}</button>` : ''}
+        <button class="knop blok" data-actie="melden" data-id="${esc(m.id)}">Schade of defect melden</button>
+        <button class="knop blok" data-actie="onderhoud" data-id="${esc(m.id)}">Onderhoud of keuring</button>
+        <button class="knop blok" data-actie="reserveren" data-id="${esc(m.id)}">Reserveren</button>
+      </div></div>` : ''}
+      <div class="kaart"><div class="kkop"><h2>Gegevens</h2>${S.magBeheren ? `<span class="rij"><button class="knop k" data-actie="bewerken" data-id="${esc(m.id)}">Bewerken</button><button class="knop k" data-actie="kopie" data-id="${esc(m.id)}">Kopiëren</button></span>` : ''}</div>
+        <div class="kbody raster"><dl class="geg">
+          <dt>Code</dt><dd class="mono">${esc(m.code)}</dd><dt>Categorie</dt><dd>${esc(catNaam(m.categorie) || '-')}</dd>
+          <dt>Merk</dt><dd>${esc(m.merk || '-')}</dd><dt>Type / model</dt><dd>${esc(m.model || '-')}</dd>
+          <dt>Serienummer</dt><dd>${esc(m.serienummer || '-')}</dd>${m.kenteken ? `<dt>Kenteken</dt><dd>${esc(m.kenteken)}</dd>` : ''}
+          <dt>Bouwjaar</dt><dd>${esc(m.bouwjaar || '-')}</dd><dt>Aantal</dt><dd>${esc(m.aantal || 1)}</dd>
+          ${m.uren ? `<dt>Urenstand</dt><dd>${getal(m.urenstand) || '-'} uur</dd>` : ''}
+        </dl><dl class="geg">
+          <dt>Thuislocatie</dt><dd>${esc(locNaam(m.thuislocatie) || '-')}</dd><dt>Huidige locatie</dt><dd>${esc(locNaam(m.locatie) || '-')}</dd>
+          <dt>Eigendom</dt><dd>${esc(EIGENDOM[m.eigendom] || '-')}</dd><dt>Leverancier</dt><dd>${esc(S.relaties.get(m.leverancier)?.naam || '-')}</dd>
+          <dt>Aankoopdatum</dt><dd>${fd(m.aankoopdatum) || '-'}</dd><dt>Aankoopwaarde</dt><dd>${euro(m.waarde) || '-'}</dd>
+          <dt>Keuring</dt><dd>${keuringCel(m)}${m.keuringInterval ? ` <span class="grijs klein">(elke ${esc(m.keuringInterval)} mnd)</span>` : ''}</dd>
+          <dt>Volgend onderhoud</dt><dd>${fd(m.volgendOnderhoud) || '-'}</dd>
+        </dl></div>${m.opmerkingen ? `<div class="kvoet">${esc(m.opmerkingen)}</div>` : ''}</div>
+      <div class="kaart"><div class="kbody" style="padding-bottom:0"><nav class="tabs">${Object.entries(tabs).map(([k, v]) => `<button type="button" class="${k === tab ? 'act' : ''}" data-tab="${k}">${v}</button>`).join('')}</nav></div><div class="scroll">${inhoud}</div></div>
+    </div>
+    <div>
+      <div class="kaart"><div class="kkop"><h2>QR-code</h2></div><div class="kbody qr">${qrSvg(qrLink(m))}<div class="code">${esc(m.code)}</div>
+        <p class="klein grijs" style="word-break:break-all">${esc(qrLink(m))}</p>
+        <div class="rij" style="justify-content:center"><button class="knop k" data-actie="label" data-id="${esc(m.id)}">Label downloaden</button></div></div></div>
+      ${S.magBeheren ? `<div class="kaart"><div class="kkop"><h2>Status wijzigen</h2></div><div class="kbody">
+        <div class="veld"><select id="nieuweStatus">${Object.entries(STATUS).filter(([k]) => k !== 'uitgegeven').map(([k, v]) => `<option value="${k}"${m.status === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div class="veld"><input id="statusToel" placeholder="Toelichting (optioneel)"></div>
+        <div class="rij"><button class="knop k" data-actie="status" data-id="${esc(m.id)}">Opslaan</button><button class="knop k g" data-actie="verwijderen" data-id="${esc(m.id)}">Verwijderen</button></div></div></div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ uitgifte */
+function uitgifteView() {
+  const tab = uitgifteView.tab || 'open';
+  let r = lijst('uitgiftes');
+  if (tab === 'open') r = r.filter(u => !u.terug);
+  if (tab === 'laat') r = r.filter(teLaat);
+  if (tab === 'mijn') r = r.filter(u => !u.terug && isMijn(u));
+  r.sort((a, b) => b.sinds - a.sinds); r = r.slice(0, 300);
+  const tabs = {open:'Openstaand', laat:'Te laat', mijn:'Bij mij', alle:'Alle (historie)'};
+  return `
+  <div class="kopregel"><div><h1>Uitgifte en inname</h1><div class="sub">Wie heeft wat, sinds wanneer en tot wanneer.</div></div>
+    <div class="rij">${S.magSchrijven ? '<button class="knop p" data-actie="snel">Meerdere stukken uitgeven</button>' : ''}<button class="knop" data-actie="exportuitgiftes">Exporteren (CSV)</button></div></div>
+  <nav class="tabs">${Object.entries(tabs).map(([k, v]) => `<button type="button" class="${k === tab ? 'act' : ''}" data-utab="${k}">${v}</button>`).join('')}</nav>
+  <div class="kaart"><div class="scroll">${r.length ? tabel(['Code', 'Materieel', 'Aan', 'Project', 'Uitgegeven', 'Retour', ''], r.map(u => {
+    const m = S.materieel.get(u.item); if (!m) return null;
+    return [itemLink(m), esc(m.naam), ontvanger(u), esc(S.projecten.get(u.project)?.nummer || ''), fdms(u.sinds),
+      u.terug ? `${fdms(u.terug)} <span class="grijs klein">retour</span>` : u.retour ? `<span class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour)}</span>` : '<span class="grijs">open</span>',
+      !u.terug && (S.magBeheren || isMijn(u)) && S.magSchrijven ? `<button class="knop k" data-actie="innemen" data-id="${esc(m.id)}">Innemen</button>` : ''];
+  }).filter(Boolean)) : '<div class="leeg">Geen uitgiftes.</div>'}</div></div>`;
+}
+
+/* ------------------------------------------------------------------ reserveringen */
+function reserveringenView() {
+  const v = vandaag();
+  const r = lijst('reserveringen').filter(x => x.tot >= v).sort((a, b) => a.van.localeCompare(b.van));
+  const dagen = Array.from({length: 14}, (_, i) => plusDagen(v, i));
+  const per = new Map(); r.forEach(x => { if (!per.has(x.item)) per.set(x.item, []); per.get(x.item).push(x); });
+  const wd = d => { const [y, mm, dd] = d.split('-').map(Number); return new Date(y, mm - 1, dd).getDay(); };
+  const plan = per.size ? `<table class="plan"><thead><tr><th>Materieel</th>${dagen.map(d => `<th style="text-align:center;padding:.3rem">${['zo','ma','di','wo','do','vr','za'][wd(d)]}<br>${Number(d.slice(8))}</th>`).join('')}</tr></thead><tbody>${[...per].map(([id, rs]) => { const m = S.materieel.get(id); if (!m) return ''; return `<tr><td class="nw">${itemLink(m)} ${esc(m.naam)}</td>${dagen.map(d => { const x = rs.find(q => q.van <= d && q.tot >= d); return `<td class="d ${x ? 'bez' : ''}" ${x ? `title="${esc(naam(x.door))}"` : ''}>${x ? '■' : ''}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table>` : '<div class="leeg">Geen reserveringen.</div>';
+  return `
+  <div class="kopregel"><div><h1>Reserveringen</h1><div class="sub">Planning voor de komende twee weken. Reserveren doet u vanaf de pagina van het materieel.</div></div></div>
+  ${kaart('Planning', plan)}
+  ${kaart('Lijst', r.length ? tabel(['Periode', 'Code', 'Materieel', 'Voor', 'Project', ''], r.map(x => { const m = S.materieel.get(x.item); if (!m) return null; return [`<span class="nw">${fd(x.van)} – ${fd(x.tot)}</span>`, itemLink(m), esc(m.naam), persoon(x.door), esc(projNaam(x.project)), (x.door === S.ik || S.magBeheren) ? `<button class="knop k g" data-actie="annuleer" data-id="${esc(x.id)}">Annuleren</button>` : '']; }).filter(Boolean)) : '<div class="leeg">Geen reserveringen.</div>')}`;
+}
+
+/* ------------------------------------------------------------------ onderhoud */
+function onderhoudView() {
+  const v = vandaag(), grens = plusDagen(v, S.inst.dagen || 30);
+  const ms = lijst('materieel').filter(m => m.status !== 'afgeschreven');
+  const rij = (m, dat) => [itemLink(m), esc(m.naam) + ` <span class="grijs klein">${esc(omschr(m))}</span>`, esc(locNaam(m.locatie)), dat, st(m.status), S.magSchrijven ? `<button class="knop k" data-actie="onderhoud" data-id="${esc(m.id)}">Registreren</button>` : ''];
+  const kop = ['Code', 'Materieel', 'Locatie', 'Datum', 'Status', ''];
+  const verl = ms.filter(m => keuringStatus(m) === 'verlopen');
+  const bink = ms.filter(m => keuringStatus(m) === 'binnenkort').sort((a, b) => a.volgendeKeuring.localeCompare(b.volgendeKeuring));
+  const gepl = ms.filter(m => m.volgendOnderhoud && m.volgendOnderhoud <= grens).sort((a, b) => a.volgendOnderhoud.localeCompare(b.volgendOnderhoud));
+  const kapot = ms.filter(m => m.status === 'defect' || m.status === 'onderhoud');
+  const recent = lijst('onderhoud').sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 25);
+  return `
+  <div class="kopregel"><div><h1>Onderhoud en keuringen</h1><div class="sub">Periodieke keuringen (NEN 3140, hijs- en hefmiddelen, PBM, aanhangers) en onderhoud. Signalering ${S.inst.dagen || 30} dagen vooruit.</div></div>
+    <button class="knop" data-actie="exportonderhoud">Exporteren (CSV)</button></div>
+  ${kaart(`Keuring verlopen (${verl.length})`, verl.length ? tabel(kop, verl.map(m => rij(m, keuringCel(m)))) : '<div class="leeg">Geen materieel met verlopen keuring.</div>')}
+  ${kaart(`Keuring binnenkort (${bink.length})`, bink.length ? tabel(kop, bink.map(m => rij(m, keuringCel(m)))) : '<div class="leeg">Geen keuringen in deze periode.</div>')}
+  <div class="raster" style="margin-bottom:1.1rem">
+    ${kaart('Gepland onderhoud', gepl.length ? tabel(kop, gepl.map(m => rij(m, `<span class="${m.volgendOnderhoud < v ? 'rood' : ''}">${fd(m.volgendOnderhoud)}</span>`))) : '<div class="leeg">Geen gepland onderhoud.</div>')}
+    ${kaart('Defect of in onderhoud', kapot.length ? tabel(kop, kapot.map(m => rij(m, ''))) : '<div class="leeg">Alles is inzetbaar.</div>')}
+  </div>
+  ${kaart('Recent geregistreerd', recent.length ? tabel(['Datum', 'Code', 'Soort', 'Omschrijving', 'Kosten'], recent.map(o => { const m = S.materieel.get(o.item); return [fd(o.datum), m ? itemLink(m) : '', esc(OSOORT[o.soort]) + (o.resultaat ? ' ' + st(o.resultaat, RESULTAAT[o.resultaat]) : ''), esc(o.omschrijving || (m && m.naam) || ''), `<span class="nw">${euro(o.kosten)}</span>`]; })) : '<div class="leeg">Nog niets geregistreerd.</div>')}`;
+}
+
+/* ------------------------------------------------------------------ meldingen */
+function meldingenView() {
+  const tab = meldingenView.tab || 'open';
+  let r = lijst('meldingen');
+  if (tab === 'open') r = r.filter(x => x.status !== 'afgehandeld'); else if (tab !== 'alle') r = r.filter(x => x.status === tab);
+  r.sort((a, b) => b.op - a.op);
+  const tabs = {open:'Open', behandeling:'In behandeling', afgehandeld:'Afgehandeld', alle:'Alle'};
+  return `
+  <div class="kopregel"><div><h1>Meldingen</h1><div class="sub">Schade-, defect- en vermissingsmeldingen.</div></div></div>
+  <nav class="tabs">${Object.entries(tabs).map(([k, v]) => `<button type="button" class="${k === tab ? 'act' : ''}" data-mtab="${k}">${v}</button>`).join('')}</nav>
+  <div class="kaart"><div class="scroll">${r.length ? tabel(['Datum', 'Code', 'Soort', 'Omschrijving', 'Ernst', 'Status', 'Gemeld door', ''], r.map(x => { const m = S.materieel.get(x.item); return [fdt(x.op), m ? itemLink(m) : '', esc(MSOORT[x.soort] || x.soort), (m ? esc(m.naam) + ': ' : '') + esc(x.tekst) + (x.afhandeling ? `<div class="klein grijs">${esc(x.afhandeling)}</div>` : ''), st(x.ernst, x.ernst), st(x.status, MSTATUS[x.status]), persoon(x.door), S.magBeheren ? `<button class="knop k" data-actie="afhandelen" data-id="${esc(x.id)}">Behandelen</button>` : '']; })) : '<div class="leeg">Geen meldingen.</div>'}</div></div>`;
+}
+
+/* ------------------------------------------------------------------ rapportage */
+function rapportageView() {
+  const ms = lijst('materieel').filter(m => m.status !== 'afgeschreven');
+  const groep = (f) => { const g = new Map(); ms.forEach(m => { const k = f(m) || 'Onbekend'; const x = g.get(k) || {n: 0, w: 0}; x.n += Number(m.aantal) || 1; x.w += Number(m.waarde) || 0; g.set(k, x); }); return [...g].sort((a, b) => b[1].n - a[1].n); };
+  const jaar = vandaag().slice(0, 4) + '-01-01';
+  const ond = lijst('onderhoud').filter(o => o.datum >= jaar);
+  const kosten = {}; ond.forEach(o => { kosten[o.soort] = kosten[o.soort] || {n: 0, k: 0}; kosten[o.soort].n++; kosten[o.soort].k += Number(o.kosten) || 0; });
+  const inzet = new Map(); lijst('uitgiftes').filter(u => (u.terug || Date.now()) >= new Date(jaar).getTime()).forEach(u => {
+    const van = Math.max(u.sinds, new Date(jaar).getTime()), tot = u.terug || Date.now();
+    const d = Math.max(1, Math.round((tot - van) / 864e5)); const x = inzet.get(u.item) || {n: 0, d: 0}; x.n++; x.d += d; inzet.set(u.item, x); });
+  const dagenJaar = Math.max(1, dagVerschil(jaar, vandaag()) + 1);
+  const top = [...inzet].sort((a, b) => b[1].d - a[1].d).slice(0, 15);
+  const grens = Date.now() - 180 * 864e5;
+  const ongebruikt = ms.filter(m => m.status === 'beschikbaar' && !lijst('uitgiftes').some(u => u.item === m.id && u.sinds >= grens));
+  const totaal = ms.reduce((s, m) => s + (Number(m.waarde) || 0), 0);
+  return `
+  <div class="kopregel"><div><h1>Rapportage</h1><div class="sub">Bestand, inzet en kosten in ${vandaag().slice(0, 4)}.</div></div></div>
+  <div class="raster" style="margin-bottom:1.1rem">
+    ${kaart('Bestand per categorie', tabel(['Categorie', 'Aantal', 'Aanschafwaarde'], groep(m => catNaam(m.categorie)).map(([k, x]) => [esc(k), x.n, `<span class="nw">${euro(x.w)}</span>`])), `<span class="klein grijs">Totaal ${euro(totaal)}</span>`)}
+    ${kaart('Bestand per locatie', tabel(['Locatie', 'Aantal'], groep(m => locNaam(m.locatie)).map(([k, x]) => [esc(k), x.n])))}
+    ${kaart('Meest ingezet', top.length ? tabel(['Materieel', 'Keer', 'Dagen', 'Bezetting'], top.map(([id, x]) => { const m = S.materieel.get(id); const pct = Math.min(100, Math.round(100 * x.d / dagenJaar)); return m ? [itemLink(m) + ' ' + esc(m.naam), x.n, x.d, `<div class="balk" title="${pct}%"><span style="width:${pct}%"></span></div>`] : null; }).filter(Boolean)) : '<div class="leeg">Nog geen uitgiftes dit jaar.</div>')}
+    ${kaart('Onderhoudskosten', Object.keys(kosten).length ? tabel(['Soort', 'Aantal', 'Kosten'], Object.entries(kosten).map(([k, x]) => [esc(OSOORT[k]), x.n, `<span class="nw">${euro(x.k)}</span>`])) : '<div class="leeg">Geen kosten geregistreerd dit jaar.</div>')}
+  </div>
+  ${kaart('Niet gebruikt in de afgelopen 6 maanden', ongebruikt.length ? tabel(['Code', 'Materieel', 'Locatie', 'Aanschafwaarde'], ongebruikt.slice(0, 50).map(m => [itemLink(m), esc(m.naam), esc(locNaam(m.locatie)), euro(m.waarde)])) : '<div class="leeg">Al het materieel is recent gebruikt.</div>', '<span class="klein grijs">Kandidaten voor herverdelen of afstoten</span>')}`;
+}
+
+/* ------------------------------------------------------------------ stamgegevens */
+const STAM = {
+  locaties: {titel: 'Locaties', enk: 'locatie', uitleg: 'Werven, depots, magazijnen, bouwplaatsen en voertuigen.', velden: [['naam', 'Naam', 't', 1], ['type', 'Type', LOCTYPE], ['adres', 'Adres', 't'], ['plaats', 'Plaats', 't'], ['contact', 'Contactpersoon', 't'], ['telefoon', 'Telefoon', 't']], kol: x => [esc(x.naam), esc(LOCTYPE[x.type] || ''), esc(x.plaats || ''), esc(x.telefoon || '')], kop: ['Naam', 'Type', 'Plaats', 'Telefoon'], gebruik: id => lijst('materieel').some(m => m.locatie === id || m.thuislocatie === id)},
+  categorieen: {titel: 'Categorieën', enk: 'categorie', uitleg: 'Indeling van het materieel, met standaard keurings- en onderhoudsintervallen.', velden: [['naam', 'Naam', 't', 1], ['omschrijving', 'Omschrijving', 't'], ['keuringPlicht', 'Keuringsplichtig', 'v'], ['keuringInterval', 'Keuringsinterval (maanden)', 'n'], ['onderhoudInterval', 'Onderhoudsinterval (maanden)', 'n']], kol: x => [esc(x.naam), esc(x.omschrijving || ''), x.keuringPlicht ? `elke ${esc(x.keuringInterval || '?')} mnd` : '-', lijst('materieel').filter(m => m.categorie === x.id).length], kop: ['Naam', 'Omschrijving', 'Keuring', 'Stuks'], gebruik: id => lijst('materieel').some(m => m.categorie === id)},
+  relaties: {titel: 'Relaties', enk: 'relatie', uitleg: 'Onderaannemers, opdrachtgevers, gemeenten, verhuurders, leveranciers en keuringsinstanties.', velden: [['naam', 'Naam', 't', 1], ['type', 'Type', RELTYPE], ['contact', 'Contactpersoon', 't'], ['telefoon', 'Telefoon', 't'], ['email', 'E-mail', 't']], kol: x => [esc(x.naam), esc(RELTYPE[x.type] || ''), esc(x.contact || ''), esc(x.telefoon || '')], kop: ['Naam', 'Type', 'Contactpersoon', 'Telefoon'], gebruik: id => lijst('uitgiftes').some(u => u.aanType === 'relatie' && u.aan === id)},
+  projecten: {titel: 'Projecten', enk: 'project', uitleg: 'Werken, bestekken en onderhoudscontracten waarop materieel wordt ingezet.', velden: [['nummer', 'Projectnummer', 't', 1], ['naam', 'Naam', 't', 1], ['opdrachtgever', 'Opdrachtgever', 'rel'], ['werklocatie', 'Werklocatie', 't']], kol: x => [esc(x.nummer), esc(x.naam), esc(S.relaties.get(x.opdrachtgever)?.naam || ''), esc(x.werklocatie || '')], kop: ['Nummer', 'Naam', 'Opdrachtgever', 'Werklocatie'], gebruik: id => lijst('uitgiftes').some(u => u.project === id)},
+};
+function stamView() {
+  const tab = stamView.tab || 'locaties', d = STAM[tab];
+  const rijen = d ? lijst(tab).sort((a, b) => (a.nummer || a.naam || '').localeCompare(b.nummer || b.naam || '', 'nl', {numeric: true})) : [];
+  return `
+  <div class="kopregel"><div><h1>Stamgegevens</h1><div class="sub">Basisgegevens die overal in het systeem worden gebruikt.</div></div></div>
+  <nav class="tabs">${Object.entries(STAM).map(([k, v]) => `<button type="button" class="${k === tab ? 'act' : ''}" data-stab="${k}">${v.titel} (${S[k].size})</button>`).join('')}<button type="button" class="${tab === 'inst' ? 'act' : ''}" data-stab="inst">Instellingen</button></nav>
+  ${tab === 'inst' ? instellingenView() : `
+  <div class="kaart"><div class="kkop"><span class="grijs klein">${esc(d.uitleg)}</span>${S.magBeheren ? `<button class="knop p k" data-actie="stamnieuw" data-soort="${tab}">Nieuwe ${d.enk}</button>` : ''}</div>
+  <div class="scroll">${rijen.length ? tabel([...d.kop, ''], rijen.map(x => [...d.kol(x), S.magBeheren ? `<span class="rij"><button class="knop k" data-actie="stambewerk" data-soort="${tab}" data-id="${esc(x.id)}">Bewerken</button><button class="knop k g" data-actie="stamwis" data-soort="${tab}" data-id="${esc(x.id)}">Verwijderen</button></span>` : ''])) : `<div class="leeg">Nog geen ${esc(d.titel.toLowerCase())}.</div>`}</div></div>`}
+  ${!S.magBeheren ? '<p class="grijs klein">Alleen eigenaren en editors van deze pagina kunnen stamgegevens wijzigen.</p>' : ''}`;
+}
+function instellingenView() {
+  const i = S.inst;
+  return `<div class="kaart"><div class="kbody">
+    <div class="velden">${veld('Naam organisatie', `<input id="iOrg" value="${esc(i.organisatie || '')}" ${S.magBeheren ? '' : 'disabled'}>`, 'Staat op schermen en QR-labels.')}
+    ${veld('Voorvoegsel codes', `<input id="iPre" value="${esc(i.prefix || 'MB')}" maxlength="6" ${S.magBeheren ? '' : 'disabled'}>`, 'Bijv. MB geeft MB-00001.')}
+    ${veld('Keuringen signaleren (dagen vooruit)', `<input id="iDag" type="number" min="1" value="${esc(i.dagen || 30)}" ${S.magBeheren ? '' : 'disabled'}>`)}</div>
+    ${S.magBeheren ? '<button class="knop p" data-actie="instopslaan">Opslaan</button>' : ''}
+    <hr style="border:0;border-top:1px solid var(--lijn2);margin:1.2rem 0">
+    <h2>Rollen</h2>
+    <dl class="geg" style="margin-top:.5rem"><dt>Eigenaar en editors</dt><dd>Beheer: materieel en stamgegevens beheren, uitgeven aan iedereen, meldingen afhandelen, verwijderen.</dd>
+    <dt>Contributors</dt><dd>Medewerkers: scannen, materieel op eigen naam meenemen en inleveren, melden, onderhoud registreren, reserveren.</dd>
+    <dt>Viewers</dt><dd>Alleen inzien.</dd></dl>
+    <p class="klein grijs" style="margin-top:.6rem">Rollen stelt de eigenaar in via de knop Delen van deze pagina.</p>
+  </div></div>`;
+}
+
+/* ------------------------------------------------------------------ scannen */
+function scanView() {
+  return `<div class="scan">
+  <div class="kopregel"><div><h1>QR-code scannen</h1><div class="sub">Open de camera-app van uw telefoon en richt die op het label. De link opent dit materieel direct hier.</div></div></div>
+  <div class="kaart"><div class="kbody">
+    <label for="scanfoto">Of maak een foto van het label</label>
+    <input type="file" id="scanfoto" accept="image/*" capture="environment">
+    <div class="hulp">De code wordt uit de foto gelezen. Er wordt niets opgeslagen.</div>
+    <p id="scanstatus" class="klein" style="margin:.6rem 0 0"></p>
+  </div></div>
+  <div class="kaart"><div class="kbody"><form id="handform" class="rij" style="flex-wrap:nowrap"><input id="handcode" placeholder="Code, bijv. MB-00012, of serienummer" autocomplete="off" aria-label="Code"><button class="knop" type="submit">Zoek</button></form>
+  <div class="hulp">Werkt ook met een bluetooth- of USB-handscanner: klik in het veld en scan.</div></div></div></div>`;
+}
+function leesFoto(bestand) {
+  const status = $('#scanstatus'); status.textContent = 'Foto wordt gelezen…';
+  const url = URL.createObjectURL(bestand); const img = new Image();
+  img.onload = () => {
+    let gevonden = null;
+    for (const max of [1200, 800, 1800]) {
+      const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const ctx = c.getContext('2d', {willReadFrequently: true}); ctx.drawImage(img, 0, 0, c.width, c.height);
+      const d = ctx.getImageData(0, 0, c.width, c.height); const r = jsQR(d.data, d.width, d.height, {inversionAttempts: 'attemptBoth'});
+      if (r && r.data) { gevonden = r.data; break; }
+    }
+    URL.revokeObjectURL(url);
+    if (!gevonden) { status.textContent = 'Geen QR-code gevonden. Probeer dichterbij en zonder schittering.'; return; }
+    const m = zoekItem(gevonden);
+    if (m) location.hash = m.id; else status.textContent = 'Code gelezen, maar niet gevonden in dit systeem: ' + gevonden;
+  };
+  img.onerror = () => { status.textContent = 'Kon de foto niet openen.'; URL.revokeObjectURL(url); };
+  img.src = url;
+}
+
+/* ================================================================== ACTIES */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-actie],[data-tab],[data-utab],[data-mtab],[data-stab],[data-f]');
+  if (!t) return;
+  if (t.dataset.f) { const [k, v] = t.dataset.f.split('='); S.filter = {q: '', cat: '', status: '', loc: '', keuring: ''}; S.filter[k] = v; return; }
+  if (t.dataset.tab) { itemView.tab = t.dataset.tab; return teken(true); }
+  if (t.dataset.utab) { uitgifteView.tab = t.dataset.utab; return teken(true); }
+  if (t.dataset.mtab) { meldingenView.tab = t.dataset.mtab; return teken(true); }
+  if (t.dataset.stab) { stamView.tab = t.dataset.stab; return teken(true); }
+  e.preventDefault();
+  const id = t.dataset.id, m = id ? S.materieel.get(id) : null;
+  const a = {
+    nieuw: () => materieelForm(null), bewerken: () => materieelForm(m), kopie: () => materieelForm(m, true),
+    uitgeven: () => uitgeefForm(m), innemen: () => inneemForm(m), melden: () => meldForm(m), onderhoud: () => onderhoudForm(m),
+    reserveren: () => reserveerForm(m), afhandelen: () => afhandelForm(S.meldingen.get(id)), annuleer: () => annuleer(id),
+    status: () => statusWijzig(m), verwijderen: () => verwijder(m), wisonderhoud: () => wisOnderhoud(id),
+    label: () => labels([m]), labels: () => labels([...S.selectie].map(i => S.materieel.get(i)).filter(Boolean)), labelsalles: () => labels(gefilterd()),
+    exporteren: exportMaterieel, importeren: () => $('#importbestand').click(), exportuitgiftes: exportUitgiftes, exportonderhoud: exportOnderhoud,
+    snel: snelForm, stamnieuw: () => stamForm(t.dataset.soort, null), stambewerk: () => stamForm(t.dataset.soort, S[t.dataset.soort].get(id)),
+    stamwis: () => stamWis(t.dataset.soort, id), instopslaan: instOpslaan,
+  }[t.dataset.actie];
+  if (a) a();
+});
+$('#topnieuw').addEventListener('click', () => materieelForm(null));
+document.addEventListener('input', e => {
+  const f = e.target.dataset.filter; if (!f) return;
+  S.filter[f] = e.target.value; const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.filter) { S.filter[t.dataset.filter] = t.value; const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat(); }
+  if (t.dataset.sel) { t.checked ? S.selectie.add(t.dataset.sel) : S.selectie.delete(t.dataset.sel); const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat(); }
+  if (t.matches('[data-selalles]')) { gefilterd().forEach(m => t.checked ? S.selectie.add(m.id) : S.selectie.delete(m.id)); const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat(); }
+  if (t.id === 'scanfoto' && t.files[0]) leesFoto(t.files[0]);
+  if (t.id === 'importbestand' && t.files[0]) { importeer(t.files[0]); t.value = ''; }
+  if (t.name === 'soort' && $('#keuringvelden')) $('#keuringvelden').hidden = t.value !== 'keuring';
+  if (t.name === 'aanType') document.querySelectorAll('[data-aan]').forEach(el => el.hidden = el.dataset.aan !== t.value);
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'handform') return; e.preventDefault();
+  const v = $('#handcode').value; const m = zoekItem(v);
+  if (m) location.hash = m.id; else $('#scanstatus').textContent = 'Geen materieel gevonden voor ' + v + '.';
+});
+
+/* ------------------------------------------------------------------ materieel formulier */
+function volgendeCode() {
+  const pre = (S.inst.prefix || 'MB').toUpperCase(); let max = 0;
+  lijst('materieel').forEach(m => { const r = m.code.match(new RegExp('^' + pre + '-(\\d+)$')); if (r) max = Math.max(max, Number(r[1])); });
+  return `${pre}-${pad5(max + 1)}`;
+}
+const pad5 = n => String(n).padStart(5, '0');
+function materieelForm(m, kopie) {
+  const x = m || {eigendom: 'eigen', aantal: 1};
+  const nieuw = !m || kopie;
+  dialoog(nieuw ? 'Nieuw materieel' : 'Bewerken: ' + m.code, `
+  <fieldset><legend>Identificatie</legend><div class="velden">
+    ${veld('Naam *', inp('naam', x.naam, 'required placeholder="Bijv. Bosmaaier"'))}
+    ${veld('Code', inp('code', nieuw ? '' : x.code, nieuw ? `placeholder="${volgendeCode()}"` : 'readonly'), nieuw ? 'Leeg = automatisch.' : 'De code staat in de QR-code en kan niet worden gewijzigd.')}
+    ${veld('Categorie', `<select name="categorie">${optiesColl('categorieen', x.categorie, '— kies —')}</select>`)}
+    ${veld('Merk', inp('merk', x.merk))}${veld('Type / model', inp('model', x.model))}${veld('Serienummer', inp('serienummer', kopie ? '' : x.serienummer))}
+    ${veld('Bouwjaar', inp('bouwjaar', x.bouwjaar, 'inputmode="numeric"'))}${veld('Kenteken', inp('kenteken', kopie ? '' : x.kenteken))}${veld('Aantal', inp('aantal', x.aantal || 1, 'type="number" min="1"'), 'Voor sets onder één code.')}
+  </div></fieldset>
+  <fieldset><legend>Locatie en eigendom</legend><div class="velden">
+    ${veld('Thuislocatie', `<select name="thuislocatie">${optiesColl('locaties', x.thuislocatie, '— kies —')}</select>`)}
+    ${veld('Huidige locatie', `<select name="locatie">${optiesColl('locaties', x.locatie, 'Gelijk aan thuislocatie')}</select>`)}
+    ${veld('Eigendom', `<select name="eigendom">${opties(EIGENDOM, x.eigendom)}</select>`)}
+    ${veld('Leverancier / verhuurder', `<select name="leverancier">${optiesColl('relaties', x.leverancier, '— geen —')}</select>`)}
+    ${veld('Aankoopdatum', inp('aankoopdatum', x.aankoopdatum, 'type="date"'))}${veld('Aankoopwaarde (€)', inp('waarde', x.waarde != null ? String(x.waarde).replace('.', ',') : '', 'inputmode="decimal"'))}
+  </div></fieldset>
+  <fieldset><legend>Keuring en onderhoud</legend>
+    <div class="veld"><label class="vink"><input type="checkbox" name="keuringPlicht" value="1" ${x.keuringPlicht ? 'checked' : ''}> Keuringsplichtig (NEN 3140, hijsmiddelen, valbeveiliging, aanhangers)</label></div>
+    <div class="velden">${veld('Keuringsinterval (maanden)', inp('keuringInterval', x.keuringInterval, 'type="number" min="1"'), 'Leeg = standaard van de categorie.')}
+    ${veld('Laatste keuring', inp('laatsteKeuring', x.laatsteKeuring, 'type="date"'))}${veld('Volgende keuring', inp('volgendeKeuring', x.volgendeKeuring, 'type="date"'), 'Leeg = laatste keuring plus interval.')}
+    ${veld('Onderhoudsinterval (maanden)', inp('onderhoudInterval', x.onderhoudInterval, 'type="number" min="1"'))}${veld('Volgend onderhoud', inp('volgendOnderhoud', x.volgendOnderhoud, 'type="date"'))}
+    ${veld('Urenstand', inp('urenstand', x.urenstand, 'inputmode="decimal"'))}</div>
+    <div class="veld"><label class="vink"><input type="checkbox" name="uren" value="1" ${x.uren ? 'checked' : ''}> Urenstand vragen bij uitgifte en inname</label></div>
+  </fieldset>
+  ${veld('Opmerkingen', `<textarea name="opmerkingen">${esc(x.opmerkingen || '')}</textarea>`)}`, null, async (w, f) => {
+    if (!w('naam')) throw fout('Naam is verplicht.');
+    let code = nieuw ? (w('code') || volgendeCode()).toUpperCase().replace(/\s+/g, '-') : m.code;
+    if (!/^[A-Z0-9]+-?[A-Z0-9-]*$/.test(code)) throw fout('Gebruik in de code alleen letters, cijfers en streepjes.');
+    if (!code.includes('-')) code = code.replace(/^([A-Z]+)(\d+)$/, '$1-$2');
+    const id = code.toLowerCase();
+    if (!/^[a-z]+-[a-z0-9-]+$/.test(id)) throw fout('Code moet beginnen met letters, dan een streepje, bijv. MB-00012.');
+    if (nieuw && S.materieel.has(id)) throw fout(`Code ${code} is al in gebruik.`);
+    const getal_ = k => { const v = num(w(k)); if (Number.isNaN(v)) throw fout(`Ongeldig getal bij ${k}.`); return v; };
+    const cat = S.categorieen.get(w('categorie'));
+    const d = {
+      code, naam: w('naam'), categorie: w('categorie'), merk: w('merk'), model: w('model'), serienummer: w('serienummer'), kenteken: w('kenteken'),
+      bouwjaar: w('bouwjaar'), aantal: Math.max(1, Number(w('aantal')) || 1), thuislocatie: w('thuislocatie'), locatie: w('locatie') || w('thuislocatie'),
+      eigendom: w('eigendom'), leverancier: w('leverancier'), aankoopdatum: w('aankoopdatum'), waarde: getal_('waarde'),
+      keuringPlicht: f.get('keuringPlicht') === '1',
+      keuringInterval: Number(w('keuringInterval')) || null, laatsteKeuring: w('laatsteKeuring'), volgendeKeuring: w('volgendeKeuring'),
+      onderhoudInterval: Number(w('onderhoudInterval')) || null, volgendOnderhoud: w('volgendOnderhoud'),
+      uren: f.get('uren') === '1', urenstand: getal_('urenstand'), opmerkingen: w('opmerkingen'),
+    };
+    if (cat) { if (cat.keuringPlicht && nieuw && !m) d.keuringPlicht = true; if (!d.keuringInterval && cat.keuringInterval) d.keuringInterval = Number(cat.keuringInterval); if (!d.onderhoudInterval && cat.onderhoudInterval) d.onderhoudInterval = Number(cat.onderhoudInterval); }
+    if (d.keuringPlicht && !d.volgendeKeuring && d.laatsteKeuring && d.keuringInterval) d.volgendeKeuring = plusMaanden(d.laatsteKeuring, d.keuringInterval);
+    if (nieuw) {
+      Object.assign(d, {status: 'beschikbaar', uitgifte: null, aangemaakt: Date.now(), log: []});
+      d.log = logRegel(d, 'Aangemaakt', '');
+      await zet('materieel', id, d); toast(`${code} is toegevoegd. Download het QR-label.`); location.hash = id;
+    } else {
+      d.log = logRegel(m, 'Gewijzigd', ''); await wijzig('materieel', id, d); toast('Wijzigingen opgeslagen.');
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ uitgeven */
+async function uitgeefForm(m) {
+  if (!S.magBeheren) {
+    dialoog('Meenemen: ' + m.code + ' ' + m.naam, `
+      <p>Wordt uitgegeven aan: <b>${persoon(S.ik)}</b></p>
+      <div class="velden">${veld('Project', `<select name="project">${optiesColl('projecten', '', '— geen —', p => p.nummer + ' - ' + p.naam)}</select>`)}
+      ${veld('Verwachte retourdatum', inp('retour', '', `type="date" min="${vandaag()}"`))}${m.uren ? veld('Urenstand', inp('uren', m.urenstand, 'inputmode="decimal"')) : ''}</div>
+      ${veld('Opmerking', '<textarea name="opm"></textarea>')}`, '<button class="knop p" type="submit">Meenemen</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+      async w => voerUitgifteUit(m, {aanType: 'user', aan: S.ik, project: w('project'), bestemming: '', retour: w('retour'), uren: w('uren'), opm: w('opm')}));
+    return;
+  }
+  const res = lijst('reserveringen').find(r => r.item === m.id && r.van <= vandaag() && r.tot >= vandaag());
+  let mensen = [];
+  try { mensen = S.user && S.user.search ? await S.user.search('') : []; } catch {}
+  mensen.forEach(p => p && p.id && S.namen.set(p.id, p.name || 'Gebruiker'));
+  const persOpties = `<option value="">— kies —</option>` + mensen.map(p => `<option value="${esc(p.id)}"${res && res.door === p.id ? ' selected' : ''}>${esc(p.name || 'Gebruiker')}</option>`).join('');
+  dialoog('Uitgeven: ' + m.code + ' ' + m.naam, `
+    ${res && res.door !== S.ik ? `<div class="let">Gereserveerd voor ${persoon(res.door)} (${fd(res.van)} – ${fd(res.tot)}).</div>` : ''}
+    <div class="veld"><label>Uitgeven aan</label><div class="rij" style="gap:1rem">
+      <label class="vink"><input type="radio" name="aanType" value="user" checked> Gebruiker</label>
+      <label class="vink"><input type="radio" name="aanType" value="naam"> Medewerker zonder account</label>
+      <label class="vink"><input type="radio" name="aanType" value="relatie"> Externe partij</label></div></div>
+    <div data-aan="user">${veld('Gebruiker', `<select name="aanUser">${persOpties}</select>`, 'Iedereen met wie deze pagina is gedeeld.')}</div>
+    <div data-aan="naam" hidden>${veld('Naam medewerker', inp('aanNaam', '', 'placeholder="Voor- en achternaam"'))}</div>
+    <div data-aan="relatie" hidden>${veld('Externe partij', `<select name="aanRel">${optiesColl('relaties', '', '— kies —')}</select>`, 'Bijv. onderaannemer of andere gemeente.')}</div>
+    <div class="velden">${veld('Project', `<select name="project">${optiesColl('projecten', res?.project || '', '— geen —', p => p.nummer + ' - ' + p.naam)}</select>`)}
+    ${veld('Gaat naar locatie', `<select name="bestemming">${optiesColl('locaties', '', '— niet opgegeven —')}</select>`)}
+    ${veld('Verwachte retourdatum', inp('retour', res?.tot || '', `type="date" min="${vandaag()}"`))}${m.uren ? veld('Urenstand', inp('uren', m.urenstand, 'inputmode="decimal"')) : ''}</div>
+    ${veld('Opmerking', '<textarea name="opm" placeholder="Bijv. inclusief 2 accu\'s en lader"></textarea>')}`,
+    '<button class="knop p" type="submit">Uitgeven</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async w => {
+      const t = w('aanType'); const aan = t === 'user' ? w('aanUser') : t === 'naam' ? w('aanNaam') : w('aanRel');
+      if (!aan) throw fout('Kies aan wie het materieel wordt uitgegeven.');
+      return voerUitgifteUit(m, {aanType: t, aan, project: w('project'), bestemming: w('bestemming'), retour: w('retour'), uren: w('uren'), opm: w('opm')});
+    });
+}
+async function voerUitgifteUit(m, o, stil) {
+  m = S.materieel.get(m.id);
+  if (m.uitgifte) throw fout(`${m.code} is al uitgegeven.`);
+  if (m.status !== 'beschikbaar') throw fout(`${m.code} heeft status '${STATUS[m.status]}' en kan niet worden uitgegeven.`);
+  if (keuringStatus(m) === 'verlopen') throw fout(`De keuring van ${m.code} is verlopen. Uitgifte is niet toegestaan.`);
+  if (o.retour && o.retour < vandaag()) throw fout('De retourdatum ligt in het verleden.');
+  const uren = num(o.uren); if (Number.isNaN(uren)) throw fout('Ongeldige urenstand.');
+  const uid = nieuwId();
+  const u = {item: m.id, code: m.code, aanType: o.aanType, aan: o.aan, project: o.project || '', bestemming: o.bestemming || '', sinds: Date.now(), retour: o.retour || '', door: S.ik || '', urenUit: uren, opm: o.opm || '', terug: null};
+  await zet('uitgiftes', uid, u);
+  const naamTekst = o.aanType === 'user' ? (S.namen.get(o.aan) || 'gebruiker') : o.aanType === 'relatie' ? (S.relaties.get(o.aan)?.naam || 'externe partij') : o.aan;
+  const upd = {status: 'uitgegeven', uitgifte: uid, log: logRegel(m, 'Uitgegeven', `Aan ${naamTekst}${o.project ? ', project ' + (S.projecten.get(o.project)?.nummer || '') : ''}${o.retour ? ', retour ' + fd(o.retour) : ''}`)};
+  if (o.bestemming) upd.locatie = o.bestemming;
+  if (uren != null) upd.urenstand = uren;
+  await wijzig('materieel', m.id, upd);
+  if (!stil) toast(`${m.code} is uitgegeven.`);
+}
+
+/* ------------------------------------------------------------------ innemen */
+function inneemForm(m) {
+  const u = openUitgifte(m);
+  if (!u) return toast(`${m.code} staat niet als uitgegeven geregistreerd.`, true);
+  dialoog('Innemen: ' + m.code + ' ' + m.naam, `
+    <p class="grijs">Uitgegeven aan ${ontvanger(u)} op ${fdt(u.sinds)}.</p>
+    <div class="veld"><label>Conditie</label><div style="display:grid;gap:.4rem">${Object.entries(CONDITIE).map(([k, v], i) => `<label class="vink"><input type="radio" name="conditie" value="${k}" ${i ? '' : 'checked'}> ${v}</label>`).join('')}</div>
+      <div class="hulp">Bij beschadigd of incompleet wordt automatisch een melding gemaakt.</div></div>
+    <div class="velden">${veld('Teruggebracht naar', `<select name="locatie">${optiesColl('locaties', m.thuislocatie, '— thuislocatie —')}</select>`)}
+    ${m.uren ? veld('Urenstand bij inname', inp('uren', '', `inputmode="decimal" placeholder="Vorige: ${esc(getal(m.urenstand))}"`)) : ''}</div>
+    ${veld('Opmerking', '<textarea name="opm" placeholder="Beschrijf eventuele schade of ontbrekende onderdelen"></textarea>')}`,
+    '<button class="knop p" type="submit">Innemen</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async w => {
+      const uren = num(w('uren')); if (Number.isNaN(uren)) throw fout('Ongeldige urenstand.');
+      if (uren != null && m.urenstand != null && uren < m.urenstand) throw fout('De urenstand kan niet lager zijn dan de vorige stand.');
+      const c = w('conditie') || 'goed', loc = w('locatie') || m.thuislocatie || '';
+      await wijzig('uitgiftes', u.id, {terug: Date.now(), terugDoor: S.ik || '', conditie: c, urenIn: uren, opmIn: w('opm'), retourLocatie: loc});
+      const upd = {status: c === 'beschadigd' ? 'defect' : 'beschikbaar', uitgifte: null, locatie: loc, log: logRegel(m, 'Ingenomen', `Conditie: ${CONDITIE[c]}${w('opm') ? '. ' + w('opm') : ''}`)};
+      if (uren != null) upd.urenstand = uren;
+      await wijzig('materieel', m.id, upd);
+      if (c === 'beschadigd' || c === 'incompleet') await zet('meldingen', nieuwId(), {item: m.id, soort: c === 'beschadigd' ? 'schade' : 'incompleet', ernst: c === 'beschadigd' ? 'hoog' : 'middel', tekst: w('opm') || 'Bij inname: ' + CONDITIE[c], door: S.ik || '', op: Date.now(), status: 'open'});
+      toast(`${m.code} is ingenomen.`);
+    });
+}
+
+/* ------------------------------------------------------------------ melden */
+function meldForm(m) {
+  dialoog('Schade of defect melden: ' + m.code, `
+    ${veld('Soort', `<select name="msoort">${opties(MSOORT, 'defect')}</select>`)}
+    <div class="veld"><label>Ernst</label><div style="display:grid;gap:.4rem">${Object.entries(ERNST).map(([k, v]) => `<label class="vink"><input type="radio" name="ernst" value="${k}" ${k === 'middel' ? 'checked' : ''}> ${v}</label>`).join('')}</div>
+      <div class="hulp">Bij hoog wordt het materieel direct op defect gezet.</div></div>
+    ${veld('Omschrijving *', '<textarea name="tekst" required placeholder="Wat is er aan de hand? Waar en wanneer is het gebeurd?"></textarea>')}`,
+    '<button class="knop p" type="submit">Melding versturen</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async w => {
+      if (!w('tekst')) throw fout('Geef een omschrijving.');
+      const s = w('msoort'), e = w('ernst') || 'middel';
+      await zet('meldingen', nieuwId(), {item: m.id, soort: s, ernst: e, tekst: w('tekst'), door: S.ik || '', op: Date.now(), status: 'open'});
+      const upd = {log: logRegel(m, 'Melding', `${MSOORT[s]} (${e}): ${w('tekst')}`)};
+      if (s === 'vermist') upd.status = 'vermist'; else if (e === 'hoog' && !m.uitgifte) upd.status = 'defect';
+      await wijzig('materieel', m.id, upd);
+      toast('Melding geregistreerd.');
+    });
+}
+function afhandelForm(x) {
+  if (!x) return; const m = S.materieel.get(x.item);
+  dialoog('Melding behandelen', `
+    <dl class="geg" style="margin-bottom:1rem"><dt>Materieel</dt><dd>${m ? esc(m.code + ' ' + m.naam) + ' ' + st(m.status) : ''}</dd><dt>Soort</dt><dd>${esc(MSOORT[x.soort] || '')}</dd><dt>Ernst</dt><dd>${esc(ERNST[x.ernst] || '')}</dd>
+    <dt>Gemeld</dt><dd>${fdt(x.op)} door ${persoon(x.door)}</dd><dt>Omschrijving</dt><dd>${esc(x.tekst)}</dd></dl>
+    <div class="velden">${veld('Status melding', `<select name="mstatus">${opties(MSTATUS, x.status)}</select>`)}
+    ${veld('Status materieel', `<select name="mat"><option value="">Ongewijzigd</option><option value="beschikbaar">Beschikbaar (hersteld)</option><option value="onderhoud">In onderhoud / reparatie</option><option value="afgeschreven">Afgeschreven</option></select>`)}</div>
+    ${veld('Toelichting', `<textarea name="af">${esc(x.afhandeling || '')}</textarea>`)}`, null, async w => {
+      const s = w('mstatus'); const upd = {status: s, afhandeling: w('af')};
+      if (s === 'afgehandeld') Object.assign(upd, {afOp: Date.now(), afDoor: S.ik || ''});
+      await wijzig('meldingen', x.id, upd);
+      if (m) { const mu = {log: logRegel(m, 'Melding ' + MSTATUS[s].toLowerCase(), w('af'))}; if (w('mat') && !m.uitgifte) mu.status = w('mat'); await wijzig('materieel', m.id, mu); }
+      toast('Melding bijgewerkt.');
+    });
+}
+
+/* ------------------------------------------------------------------ onderhoud */
+function onderhoudForm(m) {
+  const meld = openMeldingen(m.id), soort0 = keuringStatus(m) && keuringStatus(m) !== 'ok' ? 'keuring' : 'onderhoud';
+  dialoog('Onderhoud of keuring: ' + m.code + ' ' + m.naam, `
+    <div class="velden">${veld('Soort', `<select name="soort">${opties(OSOORT, soort0)}</select>`)}${veld('Datum uitgevoerd', inp('datum', vandaag(), `type="date" max="${vandaag()}"`))}</div>
+    <div id="keuringvelden" ${soort0 === 'keuring' ? '' : 'hidden'}><div class="velden">${veld('Resultaat keuring', `<select name="resultaat">${opties(RESULTAAT, '', '— kies —')}</select>`)}${veld('Certificaat- / rapportnummer', inp('certificaat', ''))}</div></div>
+    <div class="velden">${veld('Werkplaats / keuringsinstantie', `<select name="werkplaats">${optiesColl('relaties', '', '— intern —')}</select>`)}${veld('Uitgevoerd door', inp('door', ''))}</div>
+    ${veld('Omschrijving', '<textarea name="omschrijving" placeholder="Bijv. bougie en luchtfilter vervangen, ketting geslepen"></textarea>')}
+    <div class="velden">${veld('Kosten (€)', inp('kosten', '', 'inputmode="decimal"'))}${m.uren ? veld('Urenstand', inp('uren', '', 'inputmode="decimal"')) : ''}
+    ${veld('Volgende datum', inp('volgende', '', 'type="date"'), 'Leeg = automatisch via het interval.')}</div>
+    ${veld('Status materieel daarna', `<select name="nst"><option value="">Automatisch / ongewijzigd</option><option value="beschikbaar">Beschikbaar</option><option value="onderhoud">In onderhoud</option><option value="defect">Defect</option></select>`)}
+    ${meld.length ? `<fieldset><legend>Open meldingen afsluiten</legend>${meld.map(x => `<label class="vink" style="margin-bottom:.5rem"><input type="checkbox" name="sluit" value="${esc(x.id)}"> ${fdms(x.op)} – ${esc(x.tekst)}</label>`).join('')}</fieldset>` : ''}`,
+    '<button class="knop p" type="submit">Registreren</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async (w, f) => {
+      const soort = w('soort'), datum = w('datum') || vandaag();
+      if (datum > vandaag()) throw fout('De datum mag niet in de toekomst liggen.');
+      const kosten = num(w('kosten')), uren = num(w('uren'));
+      if (Number.isNaN(kosten) || Number.isNaN(uren)) throw fout('Ongeldig bedrag of urenstand.');
+      const o = {item: m.id, soort, datum, werkplaats: w('werkplaats'), door: w('door'), omschrijving: w('omschrijving'), kosten, urenstand: uren, reg: Date.now(), regDoor: S.ik || ''};
+      const upd = {};
+      if (soort === 'keuring') {
+        if (!w('resultaat')) throw fout('Geef het resultaat van de keuring op.');
+        o.resultaat = w('resultaat'); o.certificaat = w('certificaat');
+        upd.keuringPlicht = true; upd.laatsteKeuring = datum;
+        const iv = m.keuringInterval || Number(S.categorieen.get(m.categorie)?.keuringInterval) || 12;
+        upd.keuringInterval = iv; upd.volgendeKeuring = w('volgende') || plusMaanden(datum, iv);
+        if (o.resultaat === 'afgekeurd') upd.status = 'defect';
+        else if ((m.status === 'defect' || m.status === 'onderhoud') && !m.uitgifte) upd.status = 'beschikbaar';
+      } else {
+        if (w('volgende')) upd.volgendOnderhoud = w('volgende');
+        else if (soort === 'onderhoud' && m.onderhoudInterval) upd.volgendOnderhoud = plusMaanden(datum, m.onderhoudInterval);
+      }
+      if (w('nst') && !m.uitgifte) upd.status = w('nst');
+      if (uren != null) upd.urenstand = uren;
+      upd.log = logRegel(m, OSOORT[soort], (o.resultaat ? RESULTAAT[o.resultaat] : '') + (o.omschrijving ? (o.resultaat ? ': ' : '') + o.omschrijving : ''));
+      await zet('onderhoud', nieuwId(), o);
+      await wijzig('materieel', m.id, upd);
+      for (const id of f.getAll('sluit')) await wijzig('meldingen', id, {status: 'afgehandeld', afOp: Date.now(), afDoor: S.ik || '', afhandeling: `${OSOORT[soort]} ${fd(datum)}${o.omschrijving ? ': ' + o.omschrijving : ''}`});
+      toast(`${OSOORT[soort]} geregistreerd.`);
+    });
+}
+async function wisOnderhoud(id) {
+  const o = S.onderhoud.get(id); if (!o) return;
+  dialoog('Regel verwijderen', `<p>${esc(OSOORT[o.soort])} van ${fd(o.datum)} verwijderen?</p>`, '<button class="knop p" type="submit">Verwijderen</button><button class="knop" type="button" data-sluit>Annuleren</button>', async () => { await wis('onderhoud', id); toast('Regel verwijderd.'); });
+}
+
+/* ------------------------------------------------------------------ reserveren */
+function reserveerForm(m) {
+  const best = lijst('reserveringen').filter(r => r.item === m.id && r.tot >= vandaag()).sort((a, b) => a.van.localeCompare(b.van));
+  dialoog('Reserveren: ' + m.code + ' ' + m.naam, `
+    <div class="velden">${veld('Van *', inp('van', '', `type="date" min="${vandaag()}" required`))}${veld('Tot en met *', inp('tot', '', `type="date" min="${vandaag()}" required`))}</div>
+    ${veld('Project', `<select name="project">${optiesColl('projecten', '', '— geen —', p => p.nummer + ' - ' + p.naam)}</select>`)}
+    ${veld('Opmerking', inp('opm', ''))}
+    ${best.length ? `<p class="klein grijs">Al gereserveerd: ${best.map(r => `${fd(r.van)} – ${fd(r.tot)} (${persoon(r.door)})`).join(', ')}</p>` : ''}`,
+    '<button class="knop p" type="submit">Reserveren</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async w => {
+      const van = w('van'), tot = w('tot');
+      if (!van || !tot) throw fout('Vul een begin- en einddatum in.');
+      if (tot < van) throw fout('De einddatum ligt voor de begindatum.');
+      if (van < vandaag()) throw fout('Een reservering kan niet in het verleden beginnen.');
+      const c = best.find(r => r.van <= tot && r.tot >= van);
+      if (c) throw fout(`Er is al een reservering van ${fd(c.van)} t/m ${fd(c.tot)}.`);
+      await zet('reserveringen', nieuwId(), {item: m.id, door: S.ik || '', van, tot, project: w('project'), opm: w('opm'), op: Date.now()});
+      await wijzig('materieel', m.id, {log: logRegel(m, 'Gereserveerd', `${fd(van)} t/m ${fd(tot)}`)});
+      toast(`${m.code} is gereserveerd.`);
+    });
+}
+function annuleer(id) {
+  const r = S.reserveringen.get(id); if (!r) return; const m = S.materieel.get(r.item);
+  dialoog('Reservering annuleren', `<p>Reservering van ${fd(r.van)} t/m ${fd(r.tot)}${m ? ' voor ' + esc(m.code) : ''} annuleren?</p>`, '<button class="knop p" type="submit">Annuleren bevestigen</button><button class="knop" type="button" data-sluit>Terug</button>',
+    async () => { await wis('reserveringen', id); if (m) await wijzig('materieel', m.id, {log: logRegel(m, 'Reservering geannuleerd', `${fd(r.van)} t/m ${fd(r.tot)}`)}); toast('Reservering geannuleerd.'); });
+}
+
+/* ------------------------------------------------------------------ status / verwijderen */
+async function statusWijzig(m) {
+  const s = $('#nieuweStatus').value, toel = $('#statusToel').value.trim();
+  if (s === m.status) return;
+  if (m.uitgifte && s !== 'vermist') return toast('Neem het materieel eerst in voordat u de status wijzigt.', true);
+  await wijzig('materieel', m.id, {status: s, log: logRegel(m, 'Status gewijzigd', `${STATUS[m.status]} → ${STATUS[s]}${toel ? '. ' + toel : ''}`)});
+  toast(`Status gewijzigd naar ${STATUS[s]}.`);
+}
+function verwijder(m) {
+  const historie = lijst('uitgiftes').some(u => u.item === m.id) || lijst('onderhoud').some(o => o.item === m.id);
+  if (historie) return toast('Materieel met historie kan niet worden verwijderd. Zet de status op Afgeschreven.', true);
+  dialoog('Verwijderen', `<p>${esc(m.code)} ${esc(m.naam)} definitief verwijderen? Het QR-label werkt daarna niet meer.</p>`, '<button class="knop p" type="submit">Verwijderen</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async () => { for (const x of lijst('meldingen').filter(x => x.item === m.id)) await wis('meldingen', x.id); for (const x of lijst('reserveringen').filter(x => x.item === m.id)) await wis('reserveringen', x.id); await wis('materieel', m.id); location.hash = 'materieel'; toast(`${m.code} is verwijderd.`); });
+}
+
+/* ------------------------------------------------------------------ snel uitgeven */
+function snelForm() {
+  const mensen = S.magBeheren;
+  dialoog('Meerdere stukken uitgeven', `
+    ${veld('Codes *', '<textarea name="codes" rows="7" class="mono" required placeholder="MB-00001&#10;MB-00014"></textarea>', 'Eén per regel. Scan met een handscanner of typ de codes. Gescande QR-links worden ook herkend.')}
+    ${mensen ? `<div class="veld"><label>Uitgeven aan</label><div class="rij" style="gap:1rem"><label class="vink"><input type="radio" name="aanType" value="naam" checked> Medewerker</label><label class="vink"><input type="radio" name="aanType" value="relatie"> Externe partij</label><label class="vink"><input type="radio" name="aanType" value="user"> Mijzelf</label></div></div>
+      <div data-aan="naam">${veld('Naam medewerker', inp('aanNaam', ''))}</div><div data-aan="relatie" hidden>${veld('Externe partij', `<select name="aanRel">${optiesColl('relaties', '', '— kies —')}</select>`)}</div><div data-aan="user" hidden></div>` : `<p>Wordt uitgegeven aan: <b>${persoon(S.ik)}</b></p>`}
+    <div class="velden">${veld('Project', `<select name="project">${optiesColl('projecten', '', '— geen —', p => p.nummer + ' - ' + p.naam)}</select>`)}${veld('Verwachte retourdatum', inp('retour', '', `type="date" min="${vandaag()}"`))}</div>`,
+    '<button class="knop p" type="submit">Uitgeven</button><button class="knop" type="button" data-sluit>Annuleren</button>',
+    async w => {
+      let t = 'user', aan = S.ik;
+      if (mensen) { t = w('aanType'); aan = t === 'naam' ? w('aanNaam') : t === 'relatie' ? w('aanRel') : S.ik; }
+      if (!aan) throw fout('Kies aan wie het materieel wordt uitgegeven.');
+      const codes = [...new Set(w('codes').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean))];
+      const ok = [], mis = [];
+      for (const c of codes) {
+        const m = zoekItem(c); if (!m) { mis.push(`${c}: onbekend`); continue; }
+        try { await voerUitgifteUit(m, {aanType: t, aan, project: w('project'), retour: w('retour')}, true); ok.push(m.code); }
+        catch (e) { mis.push(e.message); }
+      }
+      toast(`${ok.length} uitgegeven${mis.length ? '. Niet gelukt: ' + mis.join('; ') : '.'}`, mis.length > 0);
+      if (mis.length && !ok.length) return false;
+    });
+}
+
+/* ------------------------------------------------------------------ stamgegevens */
+function stamForm(soort, x) {
+  const d = STAM[soort]; x = x || {};
+  dialoog((x.id ? 'Bewerken: ' : 'Nieuwe ') + d.enk, d.velden.map(([k, label, type, verpl]) => {
+    if (type === 't') return veld(label + (verpl ? ' *' : ''), inp(k, x[k], verpl ? 'required' : ''));
+    if (type === 'n') return veld(label, inp(k, x[k], 'type="number" min="1"'));
+    if (type === 'v') return `<div class="veld"><label class="vink"><input type="checkbox" name="${k}" value="1" ${x[k] ? 'checked' : ''}> ${esc(label)}</label></div>`;
+    if (type === 'rel') return veld(label, `<select name="${k}">${optiesColl('relaties', x[k], '— geen —')}</select>`);
+    return veld(label, `<select name="${k}">${opties(type, x[k] || Object.keys(type)[0])}</select>`);
+  }).join(''), null, async (w, f) => {
+    const doc = {};
+    for (const [k, label, type, verpl] of d.velden) {
+      doc[k] = type === 'v' ? f.get(k) === '1' : type === 'n' ? (Number(w(k)) || null) : w(k);
+      if (verpl && !doc[k]) throw fout(`${label} is verplicht.`);
+    }
+    const sleutel = doc.nummer ? 'nummer' : 'naam';
+    if (lijst(soort).some(y => y.id !== x.id && (y[sleutel] || '').toLowerCase() === doc[sleutel].toLowerCase())) throw fout(`Er bestaat al een ${d.enk} met deze ${sleutel}.`);
+    await zet(soort, x.id || nieuwId(), doc); toast(`${d.enk[0].toUpperCase() + d.enk.slice(1)} opgeslagen.`);
+  });
+}
+function stamWis(soort, id) {
+  const d = STAM[soort], x = S[soort].get(id); if (!x) return;
+  if (d.gebruik(id)) return toast(`Deze ${d.enk} is nog in gebruik en kan niet worden verwijderd.`, true);
+  dialoog('Verwijderen', `<p>${esc(x.naam || x.nummer)} verwijderen?</p>`, '<button class="knop p" type="submit">Verwijderen</button><button class="knop" type="button" data-sluit>Annuleren</button>', async () => { await wis(soort, id); toast('Verwijderd.'); });
+}
+async function instOpslaan() {
+  const pre = $('#iPre').value.trim().toUpperCase();
+  if (!/^[A-Z]{1,6}$/.test(pre)) return toast('Het voorvoegsel mag alleen letters bevatten (max. 6).', true);
+  await zet('instellingen', 'algemeen', {organisatie: $('#iOrg').value.trim(), prefix: pre, dagen: Math.max(1, Number($('#iDag').value) || 30)});
+  toast('Instellingen opgeslagen.');
+}
+
+/* ------------------------------------------------------------------ downloads */
+async function download(bestandsnaam, inhoud) {
+  const dl = await claude.use('downloads');
+  if (!dl) return toast('Downloaden is in deze weergave niet beschikbaar.', true);
+  try { await dl.save({filename: bestandsnaam, data: inhoud}); }
+  catch (e) { toast('Downloaden niet gelukt' + (e && e.message ? ': ' + e.message : '') + '.', true); }
+}
+const csvCel = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = (kop, rijen) => '\ufeff' + [kop, ...rijen].map(r => r.map(csvCel).join(';')).join('\r\n');
+const KOLOMMEN = [['code', 'Code'], ['naam', 'Naam'], ['categorie', 'Categorie'], ['merk', 'Merk'], ['model', 'Type/model'], ['serienummer', 'Serienummer'], ['kenteken', 'Kenteken'], ['bouwjaar', 'Bouwjaar'], ['status', 'Status'], ['thuislocatie', 'Thuislocatie'], ['locatie', 'Huidige locatie'], ['eigendom', 'Eigendom'], ['aankoopdatum', 'Aankoopdatum'], ['waarde', 'Aankoopwaarde'], ['keuringPlicht', 'Keuringsplichtig'], ['keuringInterval', 'Keuringsinterval (mnd)'], ['laatsteKeuring', 'Laatste keuring'], ['volgendeKeuring', 'Volgende keuring'], ['urenstand', 'Urenstand'], ['aantal', 'Aantal'], ['opmerkingen', 'Opmerkingen']];
+function exportMaterieel() {
+  const r = gefilterd().map(m => KOLOMMEN.map(([k]) => k === 'categorie' ? catNaam(m.categorie) : k === 'thuislocatie' || k === 'locatie' ? locNaam(m[k]) : k === 'status' ? STATUS[m.status] : k === 'eigendom' ? EIGENDOM[m.eigendom] : k === 'keuringPlicht' ? (m.keuringPlicht ? 'ja' : 'nee') : /datum|Keuring$/.test(k) && m[k] ? fd(m[k]) : (k === 'waarde' || k === 'urenstand') && m[k] != null ? String(m[k]).replace('.', ',') : m[k] ?? ''));
+  download(`materieel-${vandaag()}.csv`, csv(KOLOMMEN.map(k => k[1]), r));
+}
+function exportUitgiftes() {
+  const r = lijst('uitgiftes').sort((a, b) => a.sinds - b.sinds).map(u => { const m = S.materieel.get(u.item); return [u.code, m?.naam || '', u.aanType === 'user' ? (S.namen.get(u.aan) || 'gebruiker') : u.aanType === 'relatie' ? (S.relaties.get(u.aan)?.naam || '') : u.aan, projNaam(u.project), fdt(u.sinds), fd(u.retour), fdt(u.terug), CONDITIE[u.conditie] || '', u.opm || '', u.opmIn || '']; });
+  download(`uitgiftes-${vandaag()}.csv`, csv(['Code', 'Materieel', 'Uitgegeven aan', 'Project', 'Uitgegeven op', 'Verwacht retour', 'Retour op', 'Conditie', 'Opmerking uit', 'Opmerking in'], r));
+}
+function exportOnderhoud() {
+  const r = lijst('onderhoud').sort((a, b) => a.datum.localeCompare(b.datum)).map(o => { const m = S.materieel.get(o.item); return [m?.code || '', m?.naam || '', OSOORT[o.soort], fd(o.datum), RESULTAAT[o.resultaat] || '', o.certificaat || '', S.relaties.get(o.werkplaats)?.naam || o.door || '', o.omschrijving || '', o.kosten != null ? String(o.kosten).replace('.', ',') : '']; });
+  download(`onderhoud-${vandaag()}.csv`, csv(['Code', 'Materieel', 'Soort', 'Datum', 'Resultaat', 'Certificaat', 'Uitgevoerd door', 'Omschrijving', 'Kosten'], r));
+}
+function labels(items) {
+  if (!items.length) return;
+  const org = esc(S.inst.organisatie || 'Materieelbeheer');
+  const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>QR-labels</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.balk{padding:10px 14px;background:#12301e;color:#fff;font-size:14px}
+.vel{width:210mm;min-height:297mm;display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37.125mm;margin:0 auto;page-break-after:always}
+.l{display:flex;align-items:center;gap:2.5mm;padding:2mm 3mm;overflow:hidden;outline:1px dashed #ccc;outline-offset:-1px}.l svg{width:30mm;height:30mm;flex:none}
+.o{font-size:6.5pt;text-transform:uppercase;color:#333}.c{font:700 11pt Consolas,monospace}.n{font-size:8pt;line-height:1.15}.i{font-size:6.5pt;color:#333;margin-top:.6mm}
+@media print{.balk{display:none}.l{outline:none}}@page{size:A4;margin:0}</style></head><body>
+<div class="balk">${items.length} label(s) · A4, 24 per vel (70×37 mm) · Druk af op 100% met Ctrl+P / Cmd+P. Gebruik weerbestendige labels voor buiten.</div>
+${Array.from({length: Math.ceil(items.length / 24)}, (_, p) => `<div class="vel">${items.slice(p * 24, p * 24 + 24).map(m => `<div class="l">${qrSvg(qrLink(m))}<div><div class="o">${org}</div><div class="c">${esc(m.code)}</div><div class="n">${esc(m.naam)}${m.merk ? ' – ' + esc(m.merk) : ''}</div><div class="i">Scan voor uitgifte, inname of melding</div></div></div>`).join('')}</div>`).join('')}
+</body></html>`;
+  download(items.length === 1 ? `QR-${items[0].code}.html` : `QR-labels-${vandaag()}.html`, html);
+}
+function importeer(bestand) {
+  const rd = new FileReader();
+  rd.onload = async () => {
+    const tekst = String(rd.result).replace(/^\ufeff/, '');
+    const eerste = tekst.split(/\r?\n/)[0]; const sep = (eerste.match(/;/g) || []).length >= (eerste.match(/,/g) || []).length ? ';' : ',';
+    const rijen = parseCsv(tekst, sep); if (rijen.length < 2) return toast('Het bestand bevat geen gegevens.', true);
+    const lab = {}; KOLOMMEN.forEach(([k, l]) => { lab[l.toLowerCase()] = k; lab[k.toLowerCase()] = k; });
+    const kop = rijen[0].map(h => lab[h.trim().toLowerCase()]);
+    const zoekStam = async (soort, naam, extra) => { if (!naam) return ''; let x = lijst(soort).find(y => (y.naam || '').toLowerCase() === naam.toLowerCase()); if (x) return x.id; const id = nieuwId(); await zet(soort, id, {naam, ...extra}); S[soort].set(id, {id, naam, ...extra}); return id; };
+    const stRev = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [v.toLowerCase(), k])), eiRev = Object.fromEntries(Object.entries(EIGENDOM).map(([k, v]) => [v.toLowerCase(), k]));
+    const dat = s => { if (!s) return ''; let r = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/); if (r) return `${r[3]}-${pad(r[2])}-${pad(r[1])}`; r = s.match(/^\d{4}-\d{2}-\d{2}$/); return r ? s : ''; };
+    let nieuw = 0, bij = 0; const fouten = [];
+    for (let i = 1; i < rijen.length; i++) {
+      const d = {}; rijen[i].forEach((v, j) => { if (kop[j]) d[kop[j]] = (v || '').trim(); });
+      if (!d.naam && !d.code) continue;
+      try {
+        let code = (d.code || '').toUpperCase(), id = code.toLowerCase(), bestaand = code ? S.materieel.get(id) : null;
+        if (!bestaand && !d.naam) throw new Error('naam ontbreekt');
+        if (!code) { code = volgendeCode(); id = code.toLowerCase(); }
+        if (!/^[a-z]+-[a-z0-9-]+$/.test(id)) throw new Error(`ongeldige code ${code}`);
+        const doc = bestaand ? {} : {code, status: 'beschikbaar', uitgifte: null, aangemaakt: Date.now(), eigendom: 'eigen', aantal: 1, log: [{t: Date.now(), u: S.ik || '', a: 'Geïmporteerd', x: ''}]};
+        for (const k of ['naam', 'merk', 'model', 'serienummer', 'kenteken', 'bouwjaar', 'opmerkingen']) if (d[k]) doc[k] = d[k];
+        if (d.aantal) doc.aantal = Math.max(1, Number(d.aantal) || 1);
+        for (const k of ['waarde', 'urenstand']) if (d[k]) { const n = num(d[k]); if (Number.isNaN(n)) throw new Error(`ongeldig getal ${d[k]}`); doc[k] = n; if (k === 'urenstand') doc.uren = true; }
+        for (const k of ['aankoopdatum', 'laatsteKeuring', 'volgendeKeuring']) if (d[k]) { doc[k] = dat(d[k]); if (!doc[k]) throw new Error(`ongeldige datum ${d[k]}`); }
+        if (d.keuringPlicht) doc.keuringPlicht = /^(ja|j|1|true|yes)$/i.test(d.keuringPlicht);
+        if (d.keuringInterval) doc.keuringInterval = Number(d.keuringInterval) || null;
+        if (d.status && stRev[d.status.toLowerCase()] && !bestaand?.uitgifte) doc.status = stRev[d.status.toLowerCase()] === 'uitgegeven' ? 'beschikbaar' : stRev[d.status.toLowerCase()];
+        if (d.eigendom) doc.eigendom = eiRev[d.eigendom.toLowerCase()] || 'eigen';
+        if (d.categorie) doc.categorie = await zoekStam('categorieen', d.categorie, {});
+        if (d.thuislocatie) doc.thuislocatie = await zoekStam('locaties', d.thuislocatie, {type: 'werf'});
+        if (d.locatie) doc.locatie = await zoekStam('locaties', d.locatie, {type: 'werf'});
+        if (!bestaand && !doc.locatie) doc.locatie = doc.thuislocatie || '';
+        const kp = doc.keuringPlicht ?? bestaand?.keuringPlicht, iv = doc.keuringInterval ?? bestaand?.keuringInterval, lk = doc.laatsteKeuring ?? bestaand?.laatsteKeuring;
+        if (kp && !doc.volgendeKeuring && !bestaand?.volgendeKeuring && lk && iv) doc.volgendeKeuring = plusMaanden(lk, iv);
+        if (bestaand) { doc.log = logRegel(bestaand, 'Bijgewerkt via import', ''); await wijzig('materieel', id, doc); bij++; }
+        else { await zet('materieel', id, doc); S.materieel.set(id, {id, ...doc}); nieuw++; }
+      } catch (e) { fouten.push(`Regel ${i + 1}: ${e.message}`); }
+    }
+    dialoog('Import voltooid', `<p>${nieuw} toegevoegd, ${bij} bijgewerkt, ${fouten.length} fout(en).</p>${fouten.length ? `<ul class="klein rood">${fouten.slice(0, 30).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}<p class="klein grijs">Kolommen: ${KOLOMMEN.map(k => esc(k[1])).join('; ')}</p>`, '<button class="knop p" type="button" data-sluit>Sluiten</button>', null);
+  };
+  rd.readAsText(bestand, 'utf-8');
+}
+function parseCsv(t, sep) {
+  const rijen = []; let rij = [], cel = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cel += '"'; i++; } else q = false; } else cel += c; }
+    else if (c === '"') q = true; else if (c === sep) { rij.push(cel); cel = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; rij.push(cel); rijen.push(rij); rij = []; cel = ''; }
+    else cel += c;
+  }
+  if (cel || rij.length) { rij.push(cel); rijen.push(rij); }
+  return rijen.filter(r => r.some(c => c.trim()));
+}
+
+/* ================================================================== START */
+let tekenGepland = false;
+let uitgesteld = false;
+function planTeken() { if (tekenGepland) return; tekenGepland = true; requestAnimationFrame(() => { tekenGepland = false; teken(false); }); }
+document.addEventListener('focusout', e => { if (uitgesteld && $('#main').contains(e.target)) { uitgesteld = false; setTimeout(planTeken, 0); } });
+async function start() {
+  route();
+  const timer = setTimeout(() => { S.timeout = true; if (S.geladen.size < COLL.length) { teken(true); toast('Niet alle gegevens konden worden geladen. Wat u ziet is mogelijk niet actueel.', true); } }, 10000);
+  const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  S.db = db; S.user = user;
+  if (!db) { clearTimeout(timer); $('#main').innerHTML = '<div class="kaart"><div class="kbody"><h1>Geen toegang tot de gegevens</h1><p>Log in bij Claude en open deze pagina via de link die met u is gedeeld.</p></div></div>'; return; }
+  if (user) {
+    try { S.ik = await user.id(); } catch {}
+    try { S.magBeheren = !!(await user.canEdit()); } catch {}
+    try { const c = await user.can('data.write'); S.magSchrijven = c !== false; } catch {}
+  }
+  $('#ikNaam').innerHTML = S.ik ? persoon(S.ik) : 'Gast';
+  $('#ikRol').textContent = S.magBeheren ? 'Beheer' : S.magSchrijven ? 'Medewerker' : 'Alleen inzien';
+  $('#topnieuw').hidden = !S.magBeheren;
+  for (const c of COLL) {
+    db.collection(c).onSnapshot(snap => {
+      const map = new Map(); snap.docs.forEach(d => map.set(d.id, {id: d.id, ...d.data()}));
+      S[c] = map;
+      if (!snap.metadata.fromCache) S.geladen.add(c);
+      if (S.geladen.size === COLL.length) clearTimeout(timer);
+      planTeken();
+    }, err => { S.geladen.add(c); toast('Gegevens konden niet worden geladen (' + (err && err.code) + ').', true); planTeken(); });
+  }
+  db.doc('instellingen/algemeen').onSnapshot(s => { if (s.exists) S.inst = {...S.inst, ...s.data()}; planTeken(); }, () => {});
+}
+start();
+}
+</script>
+</body>
+</html>
