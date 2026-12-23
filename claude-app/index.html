@@ -716,6 +716,9 @@ main{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflo
 .top.gescrold .mmerk{opacity:0!important;pointer-events:none}
 .top.gescrold{background:light-dark(#f4f5f1f2,#0c120ff2)!important}
 }
+
+/* telefoon: geen inzoomen bij tikken op een veld (iOS zoomt onder 16px) */
+@media(max-width:900px){input:not([type=checkbox]):not([type=radio]),select,textarea,textarea.mono,.mono input,input.mono{font-size:16px!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
