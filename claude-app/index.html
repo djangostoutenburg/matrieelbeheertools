@@ -150,7 +150,18 @@ dialog form{margin:0}.dkop{padding:20px 24px;display:flex;justify-content:space-
 .scantegel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:32px 20px;margin:0;border:1.5px dashed light-dark(#cfcfc9,#3a3f3c);border-radius:var(--r);cursor:pointer;color:var(--ink);font-weight:400}
 button.scantegel{width:100%;background:none;font:inherit}
 .nfclink{flex-wrap:nowrap}.nfclink input{font-size:13px;color:var(--ink2);min-height:34px;padding:6px 10px}
-.nfc p{margin:0 0 10px}.scantegel:hover{border-color:var(--ink3);background:var(--vlak2)}
+.nfc p{margin:0 0 10px}
+.nfcsheet{text-align:center}
+.nfcbeeld{width:min(260px,80%);height:auto;margin:4px auto 14px;display:block}
+.nfcbeeld .tf{fill:var(--vlak);stroke:var(--ink);stroke-width:2.5}.nfcbeeld .tg{fill:var(--grijsbg);stroke:var(--ink3);stroke-width:1.5}
+.nfcbeeld .tl{fill:none;stroke:var(--ink3);stroke-width:1.5}.nfcbeeld .pt{fill:var(--ink)}
+.nfcbeeld .golven path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;opacity:.15;animation:golf 1.6s ease-in-out infinite}
+.nfcbeeld .golven path:nth-child(2){animation-delay:.2s}.nfcbeeld .golven path:nth-child(3){animation-delay:.4s}
+@keyframes golf{40%{opacity:1}80%{opacity:.15}}
+.nfcklaar{display:flex;flex-direction:column;gap:4px;margin:0 0 16px}.nfcklaar b{font:600 1.15rem var(--kop)}.nfcklaar span{color:var(--ink2);font-size:.92rem}
+.nfcklaar.mis b{color:var(--ink3)}
+.stappen{text-align:left;margin:0 0 12px;padding-left:22px;display:grid;gap:8px;font-size:.94rem}
+.nfcsheet .hulp{text-align:left}.scantegel:hover{border-color:var(--ink3);background:var(--vlak2)}
 .scantegel .c{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--vlak);display:grid;place-items:center;margin-bottom:8px}
 .scantegel .c svg{width:28px;height:28px}
 .scantegel b{font:600 1.05rem var(--kop)}.scantegel span:last-child{font-size:.85rem;color:var(--ink3);max-width:34ch}
@@ -222,7 +233,7 @@ dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.2,1)}
 .app.open .zij{transform:none;box-shadow:0 0 50px #0003}
 .raster,.raster21{grid-template-columns:1fr}.vm{display:none}}
 @media(max-width:520px){.leg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.zij{transition:none}}
+@media(prefers-reduced-motion:reduce){.zij{transition:none}.nfcbeeld .golven path{animation:none;opacity:.6}dialog[open]{animation:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--lijn2)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:8.75em;text-align:start}.stack td:first-child{padding-left:8.75em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.75em;color:var(--ink3);white-space:normal}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -472,6 +483,7 @@ function zoekItem(waarde) {
 }
 const nfcNorm = v => String(v || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
 const nfcKan = () => 'NDEFReader' in window;
+const toestel = () => { const u = navigator.userAgent || ''; const ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); const android = /Android/.test(u); return {ios, android, samsung: /SamsungBrowser|SM-[A-Z0-9]+/.test(u), samsungBrowser: /SamsungBrowser/.test(u)}; };
 
 /* ================================================================== VIEWS */
 const VERDEEL = [['beschikbaar', 'Beschikbaar', '#3d7a5c'], ['uitgegeven', 'Uitgegeven', '#6b87a8'], ['onderhoud', 'In onderhoud', '#c49a55'], ['defect', 'Defect', '#b85a4e'], ['vermist', 'Vermist', '#8e8a96'], ['gereserveerd', 'Gereserveerd', '#9fb5a8']].filter(([k]) => k in STATUS);
@@ -778,7 +790,7 @@ function scanView() {
     <p id="scanstatus" class="klein" style="margin:.6rem 0 0"></p>
   </div></div>
   <div class="kaart"><div class="kbody">
-    <button type="button" class="scantegel nfctegel" data-actie="nfclees"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a8.5 8.5 0 0 1 0 12M13 3.5a12 12 0 0 1 0 17M17.5 9.5v5"/></svg></span><b>NFC-tag lezen</b><span>${nfcKan() ? 'Tik hier en houd de tag tegen de achterkant van de telefoon.' : 'Houd de tag tegen de telefoon (iPhone: bovenkant, Android: achterkant). De telefoon opent de link vanzelf, ook zonder deze pagina.'}</span></button>
+    <button type="button" class="scantegel nfctegel" data-actie="nfclees"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a8.5 8.5 0 0 1 0 12M13 3.5a12 12 0 0 1 0 17M17.5 9.5v5"/></svg></span><b>NFC-tag lezen</b><span>${toestel().ios ? 'Houd de bovenkant van de iPhone tegen de tag. Tik hier voor uitleg.' : nfcKan() ? 'Tik hier en houd de tag tegen de achterkant van de telefoon.' : 'Houd de achterkant van de telefoon tegen de tag. Tik hier voor uitleg.'}</span></button>
     <p id="nfcstatus" class="klein" style="margin:.6rem 0 0"></p>
   </div></div>
   <div class="kaart"><div class="kbody"><form id="handform" class="rij" style="flex-wrap:nowrap"><input id="handcode" placeholder="Code, serienummer of NFC-tag-ID" autocomplete="off" aria-label="Code"><button class="knop" type="submit">Zoek</button></form>
@@ -860,8 +872,8 @@ function nfcFout(err) {
   return 'NFC lezen lukte niet' + (err && err.message ? ': ' + err.message : '.');
 }
 const nfcTekst = rec => { try { return new TextDecoder(rec.encoding || 'utf-8').decode(rec.data); } catch { return ''; } };
-async function nfcScan(meld, klaar) {
-  if (!nfcKan()) { meld('Deze browser kan NFC niet direct lezen. Houd de tag tegen de telefoon: de link opent dan vanzelf. Met een USB- of bluetooth-NFC-lezer vult u het tag-ID in het zoekveld in.'); return; }
+async function nfcScan(meld, klaar, mislukt) {
+  if (!nfcKan()) { if (mislukt) mislukt(); meld('Deze browser kan NFC niet direct lezen. Houd de tag tegen de telefoon: de link opent dan vanzelf. Met een USB- of bluetooth-NFC-lezer vult u het tag-ID in het zoekveld in.'); return; }
   try {
     if (nfcStop) nfcStop.abort();
     nfcStop = new AbortController();
@@ -874,15 +886,45 @@ async function nfcScan(meld, klaar) {
     r.onreadingerror = () => meld('Tag gevonden maar niet leesbaar. Houd hem iets langer stil.');
     await r.scan({signal: nfcStop.signal});
     meld('Houd de NFC-tag tegen de achterkant van de telefoon…');
-  } catch (err) { meld(nfcFout(err)); }
+  } catch (err) { if (mislukt) mislukt(err); meld(nfcFout(err)); }
+}
+function nfcBeeld(ios) {
+  const y = ios ? 34 : 78;
+  return `<svg class="nfcbeeld" viewBox="0 0 220 156" role="img" aria-label="${ios ? 'Bovenkant van de iPhone tegen de tag' : 'Achterkant van de telefoon tegen de tag'}">
+    <rect x="18" y="${y - 26}" width="52" height="52" rx="9" class="tg"/><rect x="28" y="${y - 16}" width="32" height="32" rx="5" class="tl"/>
+    <g class="golven"><path d="M86 ${y - 10}a12 12 0 0 1 0 20"/><path d="M95 ${y - 18}a22 22 0 0 1 0 36"/><path d="M104 ${y - 26}a32 32 0 0 1 0 52"/></g>
+    <rect x="122" y="8" width="76" height="140" rx="14" class="tf"/>
+    ${ios ? '<rect x="148" y="14" width="24" height="6" rx="3" class="tl"/>' : '<circle cx="146" cy="24" r="5" class="tl"/><circle cx="146" cy="38" r="5" class="tl"/>'}
+    <circle cx="160" cy="${y}" r="7" class="pt"/>
+  </svg>`;
+}
+function nfcUitleg(t) {
+  if (t.ios) return `<ol class="stappen">
+      <li>Ontgrendel de iPhone en houd het scherm aan.</li>
+      <li>Houd de <b>bovenkant</b> van de iPhone tegen de NFC-tag.</li>
+      <li>Tik op de melding die verschijnt. Het materieel opent direct.</li></ol>
+    <p class="hulp">iPhone XS en nieuwer lezen tags vanzelf. Bij iPhone 7 tot en met X opent u eerst het bedieningspaneel en tikt u op <b>NFC-taglezer</b> (toevoegen via Instellingen › Bedieningspaneel).</p>
+    <p class="hulp">Apple laat een website de NFC-lezer niet zelf starten. Dat kan alleen een app uit de App Store. Scannen door de iPhone tegen de tag te houden werkt wel altijd.</p>`;
+  return `<ol class="stappen">
+      <li>Zet NFC aan: veeg vanaf de bovenkant van het scherm omlaag en tik op <b>NFC</b>.${t.samsung ? ' Op een Samsung staat dit ook onder Instellingen › Verbindingen › NFC en contactloos betalen.' : ''}</li>
+      <li>Ontgrendel de telefoon en houd het <b>midden van de achterkant</b> tegen de tag.</li>
+      <li>De telefoon opent de link vanzelf. Het materieel verschijnt direct.</li></ol>
+    ${t.android ? `<p class="hulp"><a href="intent:#Intent;action=android.settings.NFC_SETTINGS;end">NFC-instellingen openen</a></p>` : ''}
+    ${t.samsungBrowser ? '<p class="hulp">Direct scannen binnen de pagina werkt alleen in Chrome, niet in Samsung Internet. Houd de tag gewoon tegen de telefoon.</p>' : '<p class="hulp">Lukt direct scannen binnen deze pagina niet, dan blokkeert de browser of de Claude-app dat. Houd de tag gewoon tegen de telefoon: dat werkt altijd.</p>'}`;
 }
 function nfcLees() {
-  const st = $('#nfcstatus'); const meld = t => { if (st) st.textContent = t; else if (t) toast(t, true); };
+  const t = toestel(), kan = nfcKan() && !t.ios;
+  dialoog(t.ios ? 'NFC-tag scannen met iPhone' : 'NFC-tag scannen', `<div class="nfcsheet">${nfcBeeld(t.ios)}
+    ${kan ? `<div class="nfcklaar" id="nfcKlaar"><b>Klaar om te scannen</b><span id="nfcSheetStatus">Houd de tag tegen de achterkant van de telefoon.</span></div>` : ''}
+    <div id="nfcUitleg"${kan ? ' hidden' : ''}>${nfcUitleg(t)}</div></div>`, '<button class="knop" type="button" data-sluit>Sluiten</button>', null);
+  if (!kan) return;
+  const meld = x => { const el = $('#nfcSheetStatus'); if (el && x) el.textContent = x; };
   nfcScan(meld, (id, teksten) => {
     const m = teksten.map(zoekItem).find(Boolean) || (id && zoekItem(id));
-    if (m) { location.hash = m.id; return; }
+    if (m) { sluitDialoog(); location.hash = m.id; return; }
     meld(`Tag gelezen${id ? ' (ID ' + id + ')' : ''}, maar niet gekoppeld aan materieel.${S.magBeheren ? ' Open het materieel en kies "Tag-ID koppelen".' : ''}`);
-  });
+    const st = $('#nfcstatus'); if (st) st.textContent = $('#nfcSheetStatus')?.textContent || '';
+  }, () => { const u = $('#nfcUitleg'), k = $('#nfcKlaar'); if (u) u.hidden = false; if (k) { k.classList.add('mis'); k.querySelector('b').textContent = 'Direct scannen lukt hier niet'; } });
 }
 async function nfcSchrijf(m) {
   if (!m) return;
