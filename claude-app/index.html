@@ -698,6 +698,24 @@ h2,.groepkop h2{font-family:var(--sys);font-weight:700;letter-spacing:-.01em}
 .filters .veld:not(.b){flex:0 0 auto!important;width:auto!important;max-width:none}
 .filters select{width:auto!important;min-width:0!important;field-sizing:content}
 }
+
+/* ================= telefoon: vaste balken, alleen de inhoud scrollt ================= */
+@media(max-width:900px){
+:root{--topH:calc(56px + env(safe-area-inset-top))}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+.app{height:100%;min-height:0}
+.inhoud{position:fixed;inset:0;display:block}
+.top{position:absolute!important;top:0;left:0;right:0;z-index:30;height:var(--topH);min-height:0;box-sizing:border-box;transform:none!important}
+main{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(var(--topH) + 4px)!important}
+.tuin{margin-top:calc(-1 * var(--topH) - 4px)!important}
+.tabbar{position:fixed!important;bottom:0!important;transform:none!important;z-index:40}
+}
+@media(max-width:900px){
+.mmerk{transition:opacity .2s}
+.top.gescrold .mmerk{opacity:0!important;pointer-events:none}
+.top.gescrold{background:light-dark(#f4f5f1f2,#0c120ff2)!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
