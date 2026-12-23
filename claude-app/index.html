@@ -719,6 +719,36 @@ main{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflo
 
 /* telefoon: geen inzoomen bij tikken op een veld (iOS zoomt onder 16px) */
 @media(max-width:900px){input:not([type=checkbox]):not([type=radio]),select,textarea,textarea.mono,.mono input,input.mono{font-size:16px!important}}
+
+/* ================= app-gevoel ================= */
+main.pduw{animation:duw .34s cubic-bezier(.2,.9,.25,1)}
+main.pterug{animation:terugin .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes duw{from{transform:translateX(34%);opacity:.35}}
+@keyframes terugin{from{transform:translateX(-22%);opacity:.5}}
+main.veegt{box-shadow:-12px 0 24px -12px #0000003d}
+.mtegel,.mrij,.knop,.rond .c,.snelk,.wissel button,.tabbar a{transition:transform .14s ease,background .14s,opacity .14s}
+.mtegel:active{transform:scale(.965)}a.mrij:active,.mrij:active{transform:scale(.99)}
+.knop:active{transform:scale(.96)}.snelk:active .c,.rond:active .c{transform:scale(.92)}
+.tabbar a:active svg,.tabbar button:active svg{transform:scale(.86)}
+.tabbar svg{transition:transform .14s}
+@media(hover:none){a:hover{text-decoration:none!important;opacity:1}.mtegel:hover{transform:none;box-shadow:0 1px 2px #0b1a120f}}
+.skelet{display:grid;gap:14px;padding:8px 0}
+.skelet i{display:block;border-radius:18px;background:linear-gradient(90deg,var(--grijsbg) 0,var(--vlak2) 50%,var(--grijsbg) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.skelet .sk1{height:220px;border-radius:24px}.skelet .sk2{height:120px}.skelet .sk3{height:64px}
+@keyframes sk{to{background-position:-200% 0}}
+.ptr{position:fixed;left:50%;top:calc(var(--topH,56px) + 6px);z-index:35;width:36px;height:36px;border-radius:50%;background:var(--vlak);box-shadow:0 2px 10px #0000002a;display:grid;place-items:center;opacity:0;transform:translate(-50%,0);pointer-events:none;color:var(--ink3)}
+.ptr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ptr.klaar{color:var(--bos)}
+.ptr.draait{opacity:1!important;transform:translate(-50%,64px)!important;animation:ptrd .6s linear infinite;color:var(--bos)}
+@keyframes ptrd{to{transform:translate(-50%,64px) rotate(360deg)}}
+@media(max-width:900px){
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea,select,[contenteditable],.nfclink input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+main{overscroll-behavior-y:contain}
+dialog{will-change:transform}
+dialog .dkop{touch-action:none}
+}
+@media(prefers-reduced-motion:reduce){main.pduw,main.pterug{animation:none}.skelet i{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -752,7 +782,7 @@ main{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflo
       <form id="zoekform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="zoek" placeholder="Zoek code, naam, serienummer" aria-label="Zoeken"><button class="knop" type="submit">Zoek</button></form>
       <span style="margin-left:auto" class="rij"><a class="knop a" href="#scannen"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM13 13h3v3h-3zM13 9h3M8 15h2"/></svg><span>Scan QR</span></a><button class="knop vm" type="button" id="topnieuw" hidden>Nieuw materieel</button></span>
     </header>
-    <main id="main"><div class="laden">Gegevens laden…</div></main>
+    <main id="main"><div class="skelet" aria-label="Gegevens laden"><i class="sk1"></i><i class="sk2"></i><i class="sk3"></i><i class="sk3"></i><i class="sk3"></i></div></main>
   </div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Hoofdmenu">
@@ -812,6 +842,7 @@ const S = {
 };
 const COLL = ['materieel','uitgiftes','onderhoud','meldingen','reserveringen','locaties','categorieen','relaties','projecten'];
 
+function trillen(p) { try { if (matchMedia('(max-width: 900px)').matches && navigator.vibrate) navigator.vibrate(p); } catch {} }
 function toast(tekst, fout) { const t = $('#toast'); t.textContent = tekst; t.className = 'melding' + (fout ? ' fout' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 4000); }
 
 /* schrijfwachtrij: één schrijfactie tegelijk per document */
@@ -917,7 +948,8 @@ function dialoog(titel, body, knoppen, opslaan) {
   $('#dvoet').innerHTML = knoppen ?? '<button class="knop p" type="submit">Opslaan</button><button class="knop" type="button" data-sluit>Annuleren</button>';
   dOpslaan = opslaan;
   const d = $('#dlg'); if (!d.open) d.showModal();
-  const f = d.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea'); if (f) f.focus();
+  d.style.transform = ''; d.querySelector('.dbody').scrollTop = 0;
+  const f = d.querySelector('input:not([type=hidden]):not([type=checkbox]),select,textarea'); if (f && !matchMedia('(max-width: 900px)').matches) f.focus();
 }
 const sluitDialoog = () => $('#dlg').close();
 $('#dsluit').addEventListener('click', sluitDialoog);
@@ -926,7 +958,7 @@ $('#dform').addEventListener('submit', async e => {
   e.preventDefault(); if (!dOpslaan) return sluitDialoog();
   const f = new FormData($('#dform')); const w = k => (f.get(k) ?? '').toString().trim();
   const knop = $('#dvoet .knop.p'); if (knop) knop.disabled = true;
-  try { const r = await dOpslaan(w, f); if (r !== false) sluitDialoog(); }
+  try { const r = await dOpslaan(w, f); if (r !== false) { trillen([12, 40, 12]); sluitDialoog(); } }
   catch (err) { if (err && err.gebruiker) toast(err.message, true); }
   finally { if (knop) knop.disabled = false; }
 });
@@ -939,16 +971,22 @@ const ROUTES = {overzicht, materieel: materieelLijst, uitgifte: uitgifteView, re
 let huidige = '';
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overzicht';
+  const oud = huidige, mn0 = $('#main');
+  if (oud) route.pos[oud] = mn0.scrollTop || window.scrollY;
+  route.richting = !oud ? 'in' : diepte(h) > diepte(oud) ? 'pduw' : diepte(h) < diepte(oud) ? 'pterug' : 'in';
   huidige = h;
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('act', a.dataset.r === h || (a.dataset.r === 'materieel' && S.materieel.has(h))));
   $('#app').classList.remove('open');
   teken(true);
-  window.scrollTo(0, 0); $('#main').scrollTop = 0; document.querySelectorAll('.splitdetail').forEach(e => e.scrollTop = 0); balk();
-  const mn = $('#main'); mn.classList.remove('in'); void mn.offsetWidth; mn.classList.add('in');
+  const terugPos = route.richting === 'pterug' || (route.richting === 'in' && diepte(h) === 0) ? (route.pos[h] || 0) : 0;
+  window.scrollTo(0, 0); $('#main').scrollTop = route.richting === 'pterug' ? terugPos : 0; document.querySelectorAll('.splitdetail').forEach(e => e.scrollTop = 0); balk();
+  const mn = $('#main'); mn.classList.remove('in', 'pduw', 'pterug'); mn.style.transform = ''; void mn.offsetWidth; mn.classList.add(route.richting);
 }
+route.pos = {};
+function diepte(h) { return ['overzicht', 'materieel', 'scannen', 'uitgifte', ''].includes(h) ? 0 : S.materieel.has(h) || /^[a-z]+-\d+$/.test(h) ? 2 : 1; }
 function teken(nieuw) {
   const main = $('#main');
-  if (S.geladen.size < COLL.length && !S.timeout) { main.innerHTML = '<div class="laden">Gegevens laden…</div>'; return; }
+  if (S.geladen.size < COLL.length && !S.timeout) { main.innerHTML = '<div class="skelet" aria-label="Gegevens laden"><i class="sk1"></i><i class="sk2"></i><i class="sk3"></i><i class="sk3"></i><i class="sk3"></i></div>'; return; }
   const act = document.activeElement;
   if (!nieuw && act && main.contains(act) && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && act.closest('[data-vast]')) {
     const res = $('#resultaat'); if (res && ROUTES[huidige]?.resultaat) { res.innerHTML = ROUTES[huidige].resultaat(); return; }
@@ -2022,8 +2060,79 @@ async function start() {
   }
   db.doc('instellingen/algemeen').onSnapshot(s => { if (s.exists) S.inst = {...S.inst, ...s.data()}; planTeken(); }, () => {});
 }
+/* ------------------------------------------------------------------ app-gevoel */
+{
+const tel = matchMedia('(max-width: 900px)');
+const mn = $('#main');
+// tikken: korte trilling (Android) bij knoppen en tegels
+document.addEventListener('click', e => { if (e.target.closest('.knop,.rond,.snelk,.tabbar a,.tabbar button,.mtegel,a.mrij,.wissel button,.tabs button')) trillen(6); }, true);
+// tabblad nog een keer tikken: terug naar boven
+$('#tabbar').addEventListener('click', e => {
+  const a = e.target.closest('a[data-r]'); if (!a || a.dataset.r !== huidige) return;
+  e.preventDefault(); mn.scrollTo({top: 0, behavior: 'smooth'});
+});
+// vegen vanaf de linkerrand: terug
+let veeg = null;
+mn.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  if (!tel.matches || !$('#top').classList.contains('subpag') || t.clientX > 28) return;
+  veeg = {x: t.clientX, y: t.clientY, dx: 0, aan: false};
+}, {passive: true});
+mn.addEventListener('touchmove', e => {
+  if (!veeg) return; const t = e.touches[0];
+  veeg.dx = Math.max(0, t.clientX - veeg.x);
+  if (!veeg.aan && Math.abs(t.clientY - veeg.y) > 14 && veeg.dx < 14) { veeg = null; return; }
+  if (veeg.dx > 8) veeg.aan = true;
+  if (veeg.aan) { mn.classList.remove('in', 'pduw', 'pterug'); mn.style.transition = 'none'; mn.style.transform = `translateX(${veeg.dx}px)`; mn.classList.add('veegt'); }
+}, {passive: true});
+mn.addEventListener('touchend', () => {
+  if (!veeg) return; const v = veeg; veeg = null;
+  mn.style.transition = 'transform .22s cubic-bezier(.2,.9,.25,1)'; mn.classList.remove('veegt');
+  if (v.aan && v.dx > Math.min(110, innerWidth * .28)) {
+    mn.style.transform = `translateX(${innerWidth}px)`; trillen(8);
+    setTimeout(() => { mn.style.transition = ''; location.hash = $('#terug').getAttribute('href'); }, 160);
+  } else { mn.style.transform = ''; setTimeout(() => mn.style.transition = '', 240); }
+});
+// omlaag trekken om te verversen
+const ptr = document.createElement('div'); ptr.className = 'ptr'; ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>'; document.body.append(ptr);
+let trek = null;
+mn.addEventListener('touchstart', e => { if (tel.matches && mn.scrollTop <= 0 && !veeg) trek = {y: e.touches[0].clientY, d: 0}; }, {passive: true});
+mn.addEventListener('touchmove', e => {
+  if (!trek) return; trek.d = Math.max(0, (e.touches[0].clientY - trek.y) * .5);
+  if (mn.scrollTop > 0) { trek = null; ptr.style.cssText = ''; return; }
+  ptr.style.opacity = Math.min(1, trek.d / 60); ptr.style.transform = `translate(-50%, ${Math.min(trek.d, 80)}px) rotate(${trek.d * 4}deg)`;
+  ptr.classList.toggle('klaar', trek.d > 64);
+}, {passive: true});
+mn.addEventListener('touchend', () => {
+  if (!trek) return; const d = trek.d; trek = null;
+  if (d > 64) { ptr.classList.add('draait'); trillen(10); setTimeout(() => { teken(true); ptr.classList.remove('draait', 'klaar'); ptr.style.cssText = ''; }, 650); }
+  else { ptr.classList.remove('klaar'); ptr.style.cssText = ''; }
+});
+// blad naar beneden vegen om te sluiten
+const dlg = $('#dlg'); let blad = null;
+dlg.addEventListener('touchstart', e => {
+  if (!tel.matches) return;
+  const kop = e.target.closest('.dkop'), body = $('#dbody');
+  if (!kop && !(e.target.closest('.dbody') && body.scrollTop <= 0)) return;
+  blad = {y: e.touches[0].clientY, d: 0, kop: !!kop};
+}, {passive: true});
+dlg.addEventListener('touchmove', e => {
+  if (!blad) return; blad.d = e.touches[0].clientY - blad.y;
+  if (blad.d <= 0) { if (!blad.kop) blad = null; dlg.style.transform = ''; return; }
+  if (!blad.kop && blad.d < 12) return;
+  dlg.style.transition = 'none'; dlg.style.transform = `translateY(${blad.d}px)`;
+}, {passive: true});
+dlg.addEventListener('touchend', () => {
+  if (!blad) return; const d = blad.d; blad = null;
+  dlg.style.transition = 'transform .22s cubic-bezier(.2,.9,.25,1)';
+  if (d > 120) { dlg.style.transform = 'translateY(100%)'; setTimeout(() => { dlg.close(); dlg.style.transition = ''; dlg.style.transform = ''; }, 200); }
+  else dlg.style.transform = '';
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+}
 start();
 }
+
 </script>
 </body>
 </html>
