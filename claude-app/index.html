@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f3f3ef" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0f0e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Materieelbeheer</title>
-<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Rustig, modern ontwerp in wit met diep bosgroen, een statusring en iconen per soort materieel: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
+<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Rustig, modern ontwerp in wit met diep bosgroen, een statusring, snelle acties, lijsten om door te tikken en iconen per soort materieel: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -330,6 +330,84 @@ main{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .mmerk .logo{border-radius:9px}
 .mrij{padding:12px 16px;gap:14px}
 }
+/* ---------- app-look ---------- */
+main.in{animation:pagina .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pagina{from{opacity:0;transform:translateY(8px)}}
+.terug{display:none}
+.snel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.snelk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 8px;background:var(--vlak);border:1px solid var(--lijn);border-radius:16px;box-shadow:var(--kaartschaduw);color:var(--ink);text-decoration:none;font:500 .86rem/1.2 var(--kop);cursor:pointer;text-align:center;min-height:100px}
+.snelk:hover{border-color:var(--ink3);text-decoration:none}
+.snelk:active{transform:scale(.97)}
+.snelk .c{width:46px;height:46px;border-radius:50%;background:var(--bosbg);color:var(--bos);display:grid;place-items:center}
+.snelk .c svg{width:22px;height:22px}
+.groepen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.groep{margin-bottom:24px}
+.groepkop{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.groepkop h2{font-size:1.05rem}.groepkop a{font-size:.86rem;color:var(--bos);text-decoration:none;font-weight:500}
+.kaart.lijst{margin:0;overflow:hidden}
+.lijst .mrij{display:flex}
+.mrij{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--lijn2);color:var(--ink);text-decoration:none;min-height:66px;transition:background .12s}
+.lijst .mrij:first-child{border-top:0}
+a.mrij:hover{background:var(--vlak2);text-decoration:none}a.mrij:active{background:var(--grijsbg)}
+.mtxt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--ink);text-decoration:none}
+.mtxt b{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt small{color:var(--ink3);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt small .rood,.mtxt small .oranje{font-weight:500}.oranje{color:var(--oranje)}
+.mico{width:42px;height:42px;border-radius:12px;background:var(--bosbg);color:var(--bos);display:grid;place-items:center;flex:none}
+.mico svg.ci{width:22px;height:22px}
+.mico.rood{background:var(--roodbg);color:var(--rood)}.mico.oranje{background:var(--oranjebg);color:var(--oranje)}
+svg.chev{width:18px;height:18px;color:var(--ink3);opacity:.7;flex:none}
+.leegrij{display:flex;align-items:center;gap:12px;padding:20px 18px;color:var(--ink3);font-size:.92rem}
+.okbol{width:32px;height:32px;border-radius:50%;background:var(--groenbg);color:var(--groen);display:grid;place-items:center;flex:none}
+.okbol svg{width:18px;height:18px}
+.rondjes{display:flex;gap:10px;margin:0 0 20px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.rondjes::-webkit-scrollbar{display:none}
+.rond{flex:1 0 76px;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:500 .8rem var(--kop);color:var(--ink2);cursor:pointer}
+.rond .c{width:56px;height:56px;border-radius:50%;background:var(--vlak);border:1px solid var(--lijn);color:var(--bos);display:grid;place-items:center;box-shadow:var(--kaartschaduw);transition:transform .1s}
+.rond .c svg{width:22px;height:22px}
+.rond:hover .c{border-color:var(--ink3)}.rond:active .c{transform:scale(.94)}
+.rond.p .c{background:var(--bosk);border-color:var(--bosk);color:#fff}.rond.p{color:var(--ink);font-weight:600}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:var(--grijsbg);border:0;border-radius:11px;width:max-content;max-width:100%;overflow-x:auto}
+.tabs a,.tabs button{padding:7px 14px;border-radius:9px;border:0;margin:0;color:var(--ink2);font-weight:500}
+.tabs .act{background:var(--vlak);color:var(--ink);box-shadow:0 1px 2px #11141226,0 1px 1px #1114120d;border:0}
+.kaart .tabs{margin:0 16px 12px}
+@media(max-width:1100px){.groepen{grid-template-columns:1fr}}
+@media(max-width:900px){
+.top{min-height:56px}
+.top.subpag .mmerk{display:none}
+.top.subpag .terug{display:flex;align-items:center;gap:2px;margin-right:auto;color:var(--bos);text-decoration:none;font:500 1rem var(--kop);min-height:44px;padding-right:12px;margin-left:-6px}
+.top.subpag .terug svg{width:26px;height:26px;stroke-width:2}
+.snel{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.snelk{background:none;border:0;box-shadow:none;padding:4px 0;min-height:0;font-size:.74rem;gap:8px;color:var(--ink2)}
+.snelk .c{width:58px;height:58px;border-radius:18px;background:var(--vlak);border:1px solid var(--lijn);box-shadow:var(--kaartschaduw)}
+.snelk:first-child .c{background:var(--bosk);color:#fff;border-color:var(--bosk)}
+.snelk .c svg{width:24px;height:24px}
+.cijfers{display:flex;overflow-x:auto;gap:10px;margin:0 -16px 22px;padding:2px 16px 4px;scrollbar-width:none}
+.cijfers::-webkit-scrollbar{display:none}
+.cijfer{flex:0 0 140px}
+.groep{margin-bottom:22px}
+.groepkop{padding:0 4px 8px}.groepkop h2{font-size:1.1rem}
+.kaart.lijst{border-radius:18px}
+.mrij{padding:12px 14px;gap:12px}
+.ikop{flex-direction:column;gap:12px}
+.itegel{width:64px;height:64px;border-radius:18px}.itegel svg.ci{width:32px;height:32px}
+.kruimel{display:none}
+.rondjes{margin:0 -16px 20px;padding:2px 16px 4px;gap:4px}
+.rond{flex:1 0 68px;font-size:.74rem}
+dl.geg{grid-template-columns:auto minmax(0,1fr);column-gap:16px}dl.geg dd{text-align:right}
+.tabs{display:flex}
+}
+@media(prefers-reduced-motion:reduce){main.in{animation:none}}
+
+@media(max-width:900px){
+.held p,.held .heldknop{display:none}
+.held{gap:18px}
+.cijfers{display:none}
+.ikop{align-items:center;text-align:center}.ikop>div{display:flex;flex-direction:column;align-items:center}
+.ikop h1{text-align:center}.ikop .sub{justify-content:center}
+.kopregel:has(.ikop){justify-content:center}
+.rondjes{justify-content:center}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -354,6 +432,7 @@ main{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
   </aside>
   <div>
     <header class="top" id="top">
+      <a class="terug" id="terug" href="#overzicht"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span id="terugTekst">Overzicht</span></a>
       <a class="mmerk" href="#overzicht"><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3v2h-3zM14 18h2v3h-2z"/></svg></span><b id="morg">Materieelbeheer</b></a>
       <button class="knop ikoon" type="button" id="zoekknop" aria-label="Zoeken"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
       <button class="knop menuknop" type="button" id="menuknop" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -552,6 +631,7 @@ function route() {
   $('#app').classList.remove('open');
   teken(true);
   window.scrollTo(0, 0);
+  const mn = $('#main'); mn.classList.remove('in'); void mn.offsetWidth; mn.classList.add('in');
 }
 function teken(nieuw) {
   const main = $('#main');
@@ -570,6 +650,10 @@ function teken(nieuw) {
   $('#tmeld').hidden = !n; $('#tmeld').textContent = n; $('#tmeld2').hidden = !n;
   $('#morg').textContent = S.inst.organisatie || 'Materieelbeheer';
   $('#orgnaam').textContent = S.inst.organisatie || 'Materieelbeheer';
+  const wortel = ['overzicht', 'materieel', 'scannen', 'uitgifte'].includes(huidige) || !huidige;
+  $('#top').classList.toggle('subpag', !wortel);
+  const naarLijst = S.materieel.has(huidige) || /^[a-z]+-\d+$/.test(huidige);
+  $('#terug').setAttribute('href', naarLijst ? '#materieel' : '#overzicht'); $('#terugTekst').textContent = naarLijst ? 'Materieel' : 'Overzicht';
   $('#ikInit').textContent = S.ik ? initialen(naam(S.ik)) : '–';
 }
 window.addEventListener('hashchange', route);
@@ -622,7 +706,7 @@ function overzicht() {
       <div class="sub">${fd(v)}${S.ik ? ' · ' + persoon(S.ik) : ''}</div>
       <h1>Overzicht</h1>
       <p>${leegDb ? 'Er is nog geen materieel geregistreerd.' + (S.magBeheren ? ' Leg eerst locaties en categorieën vast onder stamgegevens en voeg daarna materieel toe of importeer een CSV-bestand.' : ' De beheerder kan materieel toevoegen.') : 'Scan een QR-label of NFC-tag om materieel uit te geven, in te nemen of een gebrek te melden.'}</p>
-      <div class="rij"><a class="knop wit" href="#scannen">Scannen</a>${S.magBeheren ? `<button class="knop glas" type="button" data-actie="${leegDb ? 'stamgaan' : 'nieuw'}">${leegDb ? 'Naar stamgegevens' : 'Nieuw materieel'}</button>` : ''}${S.magSchrijven && !leegDb ? '<a class="knop glas" href="#uitgifte">Uitgifte en inname</a>' : ''}</div>
+      ${leegDb && S.magBeheren ? '<div class="rij"><button class="knop wit" type="button" data-actie="stamgaan">Naar stamgegevens</button></div>' : ''}${!leegDb && S.magBeheren ? '<div class="rij heldknop"><button class="knop glas" type="button" data-actie="nieuw">Nieuw materieel</button></div>' : ''}
     </div>
     <div class="heldcijfer">
       <div class="ring">${ring(VERDEEL.map(([k, , , c]) => [tel(k), c]), actief.length)}<div class="ringmid"><b>${tel('beschikbaar')}</b><span>van ${actief.length}<br>beschikbaar</span></div></div>
@@ -637,15 +721,40 @@ function overzicht() {
     <a class="cijfer ${binnenkort.length ? 'letop' : ''}" href="#onderhoud"><small>Keuring binnenkort</small><b>${binnenkort.length}</b></a>
     <a class="cijfer ${meld.length ? 'letop' : ''}" href="#meldingen"><small>Open meldingen</small><b>${meld.length}</b></a>
   </div>
-  ${mijn.length ? kaart('Bij mij in gebruik', tabel(['Code', 'Materieel', 'Sinds', 'Retour', ''], mijn.map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), fdms(u.sinds), `<span class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour) || '-'}</span>`, `<button class="knop k" data-actie="innemen" data-id="${esc(m.id)}">Inleveren</button>`] : null; }).filter(Boolean))) : ''}
-  <div class="raster vier" style="margin-bottom:20px">
-    ${kaart('Retour te laat', laat.length ? tabel(['Code', 'Materieel', 'Bij', 'Verwacht'], laat.slice(0, 10).map(u => { const m = S.materieel.get(u.item); return m ? [itemLink(m), esc(m.naam), ontvanger(u), `<span class="rood">${fd(u.retour)}</span>`] : null; }).filter(Boolean)) : '<div class="leeg">Niets te laat retour.</div>', '<a href="#uitgifte">Alles</a>')}
-    ${kaart('Keuringen binnenkort', binnenkort.length ? tabel(['Code', 'Materieel', 'Keuren voor'], binnenkort.slice(0, 10).map(m => [itemLink(m), esc(m.naam), keuringCel(m)])) : '<div class="leeg">Geen keuringen in de komende periode.</div>', '<a href="#onderhoud">Planning</a>')}
-    ${kaart('Open meldingen', meld.length ? tabel(['Code', 'Melding', 'Ernst', 'Datum'], meld.slice(0, 8).map(x => { const m = S.materieel.get(x.item); return [m ? itemLink(m) : '', esc(x.tekst), st(x.ernst, x.ernst), fdms(x.op)]; })) : '<div class="leeg">Geen open meldingen.</div>', '<a href="#meldingen">Alles</a>')}
-    ${kaart('Reserveringen komende 7 dagen', res.length ? tabel(['Code', 'Materieel', 'Voor', 'Periode'], res.slice(0, 8).map(r => { const m = S.materieel.get(r.item); return m ? [itemLink(m), esc(m.naam), persoon(r.door), `${fd(r.van)} – ${fd(r.tot)}`] : null; }).filter(Boolean)) : '<div class="leeg">Geen reserveringen.</div>', '<a href="#reserveringen">Planning</a>')}
+  <nav class="snel" aria-label="Snelle acties">
+    <a class="snelk" href="#scannen"><span class="c">${ik('scan')}</span><span>Scannen</span></a>
+    ${S.magSchrijven ? `<button type="button" class="snelk" data-actie="snel"><span class="c">${ik('uit')}</span><span>Snel uitgeven</span></button>` : ''}
+    <a class="snelk" href="#uitgifte"><span class="c">${ik('wissel')}</span><span>Uitgifte</span></a>
+    <a class="snelk" href="#onderhoud"><span class="c">${ik('schild')}</span><span>Keuringen</span></a>
+    ${S.magSchrijven ? '' : `<a class="snelk" href="#materieel"><span class="c">${ik('lijst')}</span><span>Materieel</span></a>`}
+  </nav>
+  ${mijn.length ? groep('Bij mij in gebruik', mijn.map(u => { const m = S.materieel.get(u.item); return m ? `<div class="mrij"><span class="mico">${catIcoon(m)}</span><a class="mtxt" href="#${esc(m.id)}"><b>${esc(m.naam)}</b><small><span class="mono">${esc(m.code)}</span> · retour ${fd(u.retour) || 'niet opgegeven'}</small></a><button class="knop k" data-actie="innemen" data-id="${esc(m.id)}">Inleveren</button></div>` : ''; }).join('')) : ''}
+  <div class="groepen">
+    ${groep('Aandacht nodig', (() => {
+      const r = [
+        ...laat.map(u => { const m = S.materieel.get(u.item); return m && lrij('#' + esc(m.id), m, esc(m.naam), `<span class="rood">Retour te laat</span> · ${ontvanger(u)} · ${fd(u.retour)}`, 'rood'); }),
+        ...verlopen.map(m => lrij('#' + esc(m.id), m, esc(m.naam), `<span class="rood">Keuring verlopen</span> · ${fd(m.volgendeKeuring)}`, 'rood')),
+        ...meld.map(x => { const m = S.materieel.get(x.item); return m && lrij('#' + esc(m.id), m, esc(m.naam), `<span class="${x.ernst === 'hoog' ? 'rood' : 'oranje'}">Melding</span> · ${esc(x.tekst)}`, x.ernst === 'hoog' ? 'rood' : 'oranje'); }),
+        ...binnenkort.map(m => lrij('#' + esc(m.id), m, esc(m.naam), `<span class="oranje">Keuring binnenkort</span> · ${fd(m.volgendeKeuring)}`, 'oranje')),
+      ].filter(Boolean);
+      return r.length ? r.slice(0, 8).join('') : leegRij(leegDb ? 'Nog niets om te tonen.' : 'Alles in orde. Niets te laat, geen verlopen keuringen of open meldingen.', !leegDb);
+    })(), meld.length ? '<a href="#meldingen">Meldingen</a>' : '')}
+    ${groep('Reserveringen deze week', res.length ? res.slice(0, 6).map(r => { const m = S.materieel.get(r.item); return m ? lrij('#' + esc(m.id), m, esc(m.naam), `${fd(r.van)} – ${fd(r.tot)} · ${persoon(r.door)}`) : ''; }).join('') : leegRij('Geen reserveringen de komende 7 dagen.'), '<a href="#reserveringen">Planning</a>')}
   </div>
-  ${kaart('Recente activiteit', tijdlijn(act, true))}`;
+  ${groep('Recente activiteit', act.length ? act.slice(0, 10).map(l => lrij('#' + esc(l.m.id), l.m, `${esc(l.a)} · ${esc(l.m.naam)}`, `${fdt(l.t)}${l.u ? ' · ' + persoon(l.u) : ''}${l.x ? ' · ' + esc(l.x) : ''}`)).join('') : leegRij('Nog geen activiteit.'))}`;
 }
+const CHEV = '<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const IK = {
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM13 13h3v3h-3zM13 9h3M8 15h2"/>',
+  uit: '<path d="M5 12h12M13 7l5 5-5 5"/>', in: '<path d="M19 12H7M11 7l-5 5 5 5"/>', wissel: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+  let: '<path d="M12 4 2.5 20h19zM12 10v4M12 17.5v.01"/>', schild: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4"/>',
+  kal: '<path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/>', lijst: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+};
+const ik = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg>`;
+const lrij = (href, m, titel, sub, toon, rechts) => `<a class="mrij" href="${href}"><span class="mico ${toon || ''}">${m ? catIcoon(m) : ''}</span><span class="mtxt"><b>${titel}</b><small>${sub}</small></span>${rechts || ''}${CHEV}</a>`;
+const groep = (titel, inhoud, rechts) => `<section class="groep"><div class="groepkop"><h2>${esc(titel)}</h2>${rechts || ''}</div><div class="kaart lijst">${inhoud}</div></section>`;
+const leegRij = (tekst, goed) => `<div class="leegrij">${goed ? `<span class="okbol">${ik('ok')}</span>` : ''}<span>${esc(tekst)}</span></div>`;
 const kaart = (titel, inhoud, rechts) => `<div class="kaart"><div class="kkop"><h2>${esc(titel)}</h2>${rechts || ''}</div><div class="scroll">${inhoud}</div></div>`;
 const tabel = (kop, rijen, cls) => `<table class="${cls ?? 'stack'}"><thead><tr>${kop.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rijen.map(r => `<tr>${r.map(c => `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 function tijdlijn(regels, metItem) {
@@ -688,7 +797,8 @@ materieelLijst.resultaat = () => {
 };
 
 /* ------------------------------------------------------------------ item */
-function itemView(m) {
+function itemView(m) { return itemViewHtml(m).replace(/<dt>[^<]*<\/dt><dd[^>]*>-<\/dd>/g, ''); }
+function itemViewHtml(m) {
   const u = openUitgifte(m), ks = keuringStatus(m), meld = openMeldingen(m.id);
   const tab = itemView.tab || 'historie';
   const uitg = lijst('uitgiftes').filter(x => x.item === m.id).sort((a, b) => b.sinds - a.sinds);
@@ -714,18 +824,20 @@ function itemView(m) {
   ${meld.map(x => `<div class="let ${x.ernst === 'hoog' ? 'r' : ''}">Open melding (${esc(x.ernst)}) van ${fdms(x.op)}: ${esc(x.tekst)}${S.magBeheren ? ` — <a href="#" data-actie="afhandelen" data-id="${esc(x.id)}">afhandelen</a>` : ''}</div>`).join('')}
   <div class="raster21">
     <div>
+      ${mag ? `<div class="rondjes">
+        ${u ? ((S.magBeheren || isMijn(u)) ? `<button class="rond p" data-actie="innemen" data-id="${esc(m.id)}"><span class="c">${ik('in')}</span><span>Innemen</span></button>` : '') :
+          kanUit ? `<button class="rond p" data-actie="uitgeven" data-id="${esc(m.id)}"><span class="c">${ik('uit')}</span><span>${S.magBeheren ? 'Uitgeven' : 'Meenemen'}</span></button>` : ''}
+        <button class="rond" data-actie="melden" data-id="${esc(m.id)}"><span class="c">${ik('let')}</span><span>Melden</span></button>
+        <button class="rond" data-actie="onderhoud" data-id="${esc(m.id)}"><span class="c">${ik('schild')}</span><span>Onderhoud</span></button>
+        <button class="rond" data-actie="reserveren" data-id="${esc(m.id)}"><span class="c">${ik('kal')}</span><span>Reserveren</span></button>
+        <button class="rond" data-actie="label" data-id="${esc(m.id)}"><span class="c">${ik('qr')}</span><span>Label</span></button>
+      </div>` : ''}
       ${u ? `<div class="kaart"><div class="kkop"><h2>In gebruik</h2></div><div class="kbody"><dl class="geg">
         <dt>Bij</dt><dd><b>${ontvanger(u)}</b></dd><dt>Sinds</dt><dd>${fdt(u.sinds)} · uitgegeven door ${persoon(u.door)}</dd>
         ${u.project ? `<dt>Project</dt><dd>${esc(projNaam(u.project))}</dd>` : ''}${u.bestemming ? `<dt>Bestemming</dt><dd>${esc(locNaam(u.bestemming))}</dd>` : ''}
         <dt>Verwacht retour</dt><dd class="${teLaat(u) ? 'rood' : ''}">${fd(u.retour) || 'Niet opgegeven'}${teLaat(u) ? ' (te laat)' : ''}</dd>
         ${u.opm ? `<dt>Opmerking</dt><dd>${esc(u.opm)}</dd>` : ''}</dl></div></div>` : ''}
-      ${mag ? `<div class="kaart"><div class="kbody acties">
-        ${u ? ((S.magBeheren || isMijn(u)) ? `<button class="knop p blok" data-actie="innemen" data-id="${esc(m.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H7M11 7l-5 5 5 5"/></svg><span>Innemen / inleveren</span></button>` : '') :
-          kanUit ? `<button class="knop p blok" data-actie="uitgeven" data-id="${esc(m.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h12M13 7l5 5-5 5"/></svg><span>${S.magBeheren ? 'Uitgeven' : 'Meenemen op mijn naam'}</span></button>` : ''}
-        <button class="knop blok" data-actie="melden" data-id="${esc(m.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4M12 17.5v.01"/></svg><span>Schade melden</span></button>
-        <button class="knop blok" data-actie="onderhoud" data-id="${esc(m.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4"/></svg><span>Onderhoud of keuring</span></button>
-        <button class="knop blok" data-actie="reserveren" data-id="${esc(m.id)}"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Reserveren</span></button>
-      </div></div>` : ''}
+
       <div class="kaart"><div class="kkop"><h2>Gegevens</h2>${S.magBeheren ? `<span class="rij"><button class="knop k" data-actie="bewerken" data-id="${esc(m.id)}">Bewerken</button><button class="knop k" data-actie="kopie" data-id="${esc(m.id)}">Kopiëren</button></span>` : ''}</div>
         <div class="kbody raster"><dl class="geg">
           <dt>Code</dt><dd class="mono">${esc(m.code)}</dd><dt>Categorie</dt><dd>${esc(catNaam(m.categorie) || '-')}</dd>
