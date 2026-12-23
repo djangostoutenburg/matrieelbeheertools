@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f3ef" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0f0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Materieelbeheer</title>
-<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Native app-gevoel met het systeemlettertype, gegroepeerde lijsten en diep bosgroen accent, een statusring, snelle acties, lijsten om door te tikken en iconen per soort materieel: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
+<meta name="claude:search" content="Materieelbeheer voor groenaannemers en gemeentewerven: registreren, uitgeven, innemen, keuringen en meldingen via QR-code of NFC-tag. Strak typografisch ontwerp in wit, zwart en signaalrood met grote cijfers en lijnen, als een dienstregeling. Werkt als app op telefoon en computer; ook bekend als gereedschapsbeheer of uitleensysteem.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f7f5,#0f1110);--vlak:light-dark(#ffffff,#161918);--vlak2:light-dark(#fafaf8,#1b1e1d);
@@ -552,6 +554,206 @@ dl.geg dd{color:var(--ink3)}
 #resultaat{background:var(--vlak);border-radius:12px;overflow:hidden}
 #resultaat .kvoet{display:none}
 }
+/* ================= dienstregeling: wit, zwart, signaalrood ================= */
+:root{
+--sys:"Archivo",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--kop:var(--sys);
+--bg:light-dark(#ffffff,#0e0e0e);--vlak:light-dark(#ffffff,#0e0e0e);--vlak2:light-dark(#f4f4f4,#181818);
+--ink:light-dark(#0a0a0a,#f5f5f5);--ink2:light-dark(#2a2a2a,#d6d6d6);--ink3:light-dark(#6e6e6e,#9a9a9a);
+--lijn:light-dark(#0a0a0a,#f5f5f5);--lijn2:light-dark(#dcdcdc,#2c2c2c);--sep:light-dark(#dcdcdc,#2c2c2c);--grijsbg:light-dark(#efefef,#1d1d1d);
+--rood:#e4002b;--roodbg:transparent;--oranje:light-dark(#a35a00,#f0a040);--oranjebg:transparent;
+--groen:var(--ink);--groenbg:transparent;--blauw:var(--ink);--blauwbg:transparent;
+--bos:var(--ink);--bosk:light-dark(#0a0a0a,#f5f5f5);--bosbg:transparent;--kaartschaduw:none;
+--wit:light-dark(#fff,#0e0e0e)}
+body{font-family:var(--sys);font-size:16px;letter-spacing:0;background:var(--bg);color:var(--ink)}
+.mono,code{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;background:none;padding:0}
+b,strong{font-weight:700}
+a{color:var(--ink)}a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+h1,.groottitel{font:800 clamp(2rem,4vw,3rem)/1.05 var(--sys);font-stretch:112%;letter-spacing:-.01em;margin:0}
+h2,.groepkop h2{font:800 1.15rem/1.2 var(--sys);font-stretch:112%;letter-spacing:0}
+svg.i{stroke-width:1.8}
+/* koppen en bord */
+.paginakop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;border-top:6px solid var(--ink);padding-top:14px;margin-bottom:28px}
+.paginakop .datum{color:var(--ink3);font-size:.95rem}
+.bord{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);margin-bottom:18px}
+.bcel{display:flex;flex-direction:column;gap:4px;padding:14px 16px 18px 0;color:var(--ink);text-decoration:none;border-right:1px solid var(--sep);padding-left:16px}
+.bcel:first-child{padding-left:0}.bcel:last-child{border-right:0}
+.bcel:hover{text-decoration:none;background:var(--vlak2)}
+.bcel b{font:800 clamp(2.6rem,5vw,4.2rem)/1 var(--sys);font-stretch:112%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bcel.hoofd b{font-size:clamp(4rem,9vw,7.5rem)}
+.bcel span{font-size:.92rem;color:var(--ink3)}
+.bcel.alarm b,.bcel.alarm span{color:var(--rood)}
+.verdeling{display:flex;gap:3px;height:34px;margin-bottom:36px}
+.vd{background:var(--ink);color:var(--wit);display:flex;align-items:center;padding:0 10px;font-size:.8rem;font-weight:600;overflow:hidden;white-space:nowrap;min-width:6px}
+.vd.uitgegeven{background:light-dark(#5a5a5a,#a8a8a8)}.vd.onderhoud,.vd.gereserveerd{background:light-dark(#a8a8a8,#5a5a5a);color:var(--ink)}
+.vd.defect,.vd.vermist{background:var(--rood);color:#fff}
+.leegbord{border-top:2px solid var(--ink);padding:24px 0 36px;max-width:60ch}.leegbord p{font-size:1.1rem;margin:0 0 18px}
+/* snelle acties als knoppenrij */
+.snel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px}
+.snelk{flex:0 1 auto;flex-direction:row;min-height:48px;padding:0 20px;gap:10px;border:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:700 .95rem var(--sys);box-shadow:none}
+.snelk:hover{background:var(--ink);color:var(--wit);text-decoration:none}
+.snelk .c{width:auto;height:auto;background:none;border:0;border-radius:0;box-shadow:none;color:inherit}
+.snelk .c svg{width:20px;height:20px}
+.snelk:first-child{background:var(--ink);color:var(--wit)}
+/* groepen als dienstregelingstabellen */
+.groepen{gap:0 40px}
+.groep{margin-bottom:40px}
+.groepkop{padding:12px 0 10px;border-top:2px solid var(--ink);align-items:baseline}
+.groepkop a{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
+.kaart,.kaart.lijst{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.mrij{border-top:1px solid var(--sep);padding:12px 0;gap:14px;min-height:58px;border-radius:0}
+.mrij::before{display:none}
+.lijst .mrij:first-child{border-top:1px solid var(--sep)}
+a.mrij:hover{background:transparent;text-decoration:none}a.mrij:hover b{text-decoration:underline;text-underline-offset:3px}
+a.mrij:active{background:var(--vlak2)}
+.mico{width:28px;height:28px;border-radius:0;background:none;color:var(--ink)}
+.mico.rood{color:var(--rood);background:none}.mico.oranje{color:var(--oranje);background:none}
+.mico svg.ci{width:24px;height:24px}
+.mtxt b{font-weight:700;font-size:1rem}.mtxt small{color:var(--ink3);font-size:.87rem}
+.rood{color:var(--rood)}
+svg.chev{color:var(--ink);opacity:1;width:18px;height:18px}
+.leegrij{padding:16px 0;border-top:1px solid var(--sep);color:var(--ink3)}
+.okbol{background:none;color:var(--ink);width:auto;height:auto}
+/* kaarten elders: alleen regels */
+.kkop{padding:12px 0 10px;border-top:2px solid var(--ink);border-bottom:0;background:transparent}
+.kbody{padding:6px 0 14px}.kvoet{padding:12px 0;border-top:1px solid var(--sep)}
+.kaart+.kaart,.raster>.kaart{margin-bottom:28px}
+table{font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--ink3);border-bottom:1px solid var(--ink);background:transparent;padding-left:0}
+td{border-top:1px solid var(--sep)}
+th:first-child,td:first-child{padding-left:0}
+dl.geg dt,dl.geg dd{border-bottom:1px solid var(--sep);padding:10px 0}
+dl.geg dt{color:var(--ink3)}dl.geg dd{color:var(--ink);font-weight:500}
+/* statussen als tekst met blokje */
+.st{background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-weight:600;color:var(--ink);gap:7px;display:inline-flex;align-items:center;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;background:currentColor;border-radius:0;display:inline-block;flex:none}
+.st-uitgegeven::before{background:none;border:2px solid currentColor;width:9px;height:9px;box-sizing:border-box}
+.st-defect,.st-vermist,.st-afgekeurd{color:var(--rood)}.st-onderhoud,.st-voorwaardelijk{color:var(--oranje)}
+.st-afgeschreven{color:var(--ink3)}
+/* knoppen */
+.knop{border-radius:0;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 .92rem var(--sys);min-height:44px;box-shadow:none}
+.knop:hover{background:var(--ink);color:var(--wit);border-color:var(--ink)}
+.knop.p,.knop.a{background:var(--ink);color:var(--wit);border-color:var(--ink)}
+.knop.p:hover{background:var(--rood);border-color:var(--rood);color:#fff}
+.knop.g{border-color:var(--rood);color:var(--rood)}.knop.g:hover{background:var(--rood);color:#fff}
+.knop.k{min-height:34px;border-width:1.5px}
+.knop.ikoon{border:0}
+input,select,textarea{border-radius:0;border:0;border-bottom:2px solid var(--ink);background:var(--vlak2);font-family:var(--sys);min-height:46px}
+input:focus,select:focus,textarea:focus{box-shadow:none;outline:2px solid var(--rood);outline-offset:0}
+label{color:var(--ink);font-weight:600;font-size:.85rem}
+.filters{border:0;padding:0 0 18px}
+/* materieelpagina */
+.kopregel{border-top:6px solid var(--ink);padding-top:16px;margin-bottom:22px}
+.itegel{width:auto;height:auto;background:none;border-radius:0;color:var(--ink)}.itegel svg.ci{width:40px;height:40px}
+.ikop h1 .mono{font-size:inherit;font-weight:800;display:block;color:var(--rood);background:none;padding:0}
+.ikop h1 .sep{display:none}
+.kruimel{color:var(--ink3)}
+.rondjes{gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--sep);margin-bottom:28px;padding:0}
+.rond{flex:1 1 0;flex-direction:row;justify-content:center;gap:8px;padding:0 10px;min-height:56px;color:var(--ink);font:700 .9rem var(--sys);border-right:1px solid var(--sep)}
+.rond:last-child{border-right:0}
+.rond .c{width:auto;height:auto;border:0;background:none;box-shadow:none;color:inherit;border-radius:0}
+.rond .c svg{width:20px;height:20px}
+.rond:hover{background:var(--vlak2)}
+.rond.p{background:var(--ink);color:var(--wit)}.rond.p:hover{background:var(--rood);color:#fff}
+.rond.p .c{background:none;color:inherit}
+.tabs{background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--sep);display:flex;width:100%}
+.tabs a,.tabs button{border-radius:0;padding:10px 14px 10px 0;margin-right:16px;color:var(--ink3);font-weight:600;border-bottom:3px solid transparent;background:none}
+.tabs .act{background:none;box-shadow:none;color:var(--ink);border-bottom:3px solid var(--rood)}
+.kaart .tabs{margin:0 0 12px}
+/* bladen en meldingen */
+dialog{border-radius:0;border-top:6px solid var(--ink);background:var(--bg)}
+.dkop{border-bottom:1px solid var(--sep)}.dvoet{border-top:1px solid var(--sep);background:var(--bg)}
+.dkop h2{font-size:1.25rem}
+#toast,.toast{border-radius:0}
+/* navigatie computer */
+.zij{background:var(--bg);border-right:1px solid var(--sep)}
+.merk .logo,.mmerk .logo{border-radius:0;background:var(--ink);color:var(--wit)}
+.nav a{border-radius:0;color:var(--ink);font-weight:500}
+.nav a svg{color:var(--ink)}
+.nav a:hover{background:var(--vlak2);text-decoration:none}
+.nav a.act,.nav a.act svg{background:var(--ink);color:var(--wit);font-weight:700}
+.nav .kop{color:var(--ink3);font-weight:600;font-size:.78rem}
+.top{background:var(--bg)}
+.top form input{background:var(--vlak2)}
+.zijvoet .avatar,#ikInit{border-radius:0;background:var(--ink);color:var(--wit)}
+.tdot,.teller,.nav .tel{background:var(--rood);color:#fff;border-radius:0}
+.splitlijst{background:var(--bg)}
+.splitzoek{background:var(--bg)}
+.splitlijst .mrij{margin:0;border-radius:0;padding:10px 14px}
+.splitlijst .mrij.gekozen{background:var(--ink)}
+.splitlijst .mrij.gekozen .mico{background:none;color:var(--wit)}
+.splitlijst .mrij.gekozen .mtxt b,.splitlijst .mrij.gekozen .mtxt small{color:var(--wit)}
+.scantegel{border-radius:0;border:2px solid var(--ink);background:transparent;box-shadow:none}
+.held,.cijfers{display:none}
+@media(max-width:1100px){.bord{grid-template-columns:repeat(3,minmax(0,1fr))}.bcel.hoofd{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--sep);padding-left:0}.bcel:nth-child(2),.bcel:nth-child(5){padding-left:0}.bcel:nth-child(4){border-right:0}.bcel:nth-child(n+5){border-top:1px solid var(--sep)}}
+/* telefoon */
+@media(max-width:900px){
+h1,.groottitel{font-size:2.1rem}
+.paginakop{border-top-width:5px;margin-bottom:18px}
+.bord{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bcel{padding:12px 12px 14px 12px}
+.bcel.hoofd{grid-column:1/-1;border-bottom:1px solid var(--sep)}
+.bcel:nth-child(even){padding-left:0}.bcel:nth-child(odd):not(.groot){border-right:0}
+.bcel:nth-child(2n+2){border-right:1px solid var(--sep)}
+.bcel:nth-child(n+4){border-top:1px solid var(--sep)}
+.bcel b{font-size:2.6rem}.bcel.hoofd b{font-size:5.2rem}
+.verdeling{height:28px;margin-bottom:26px}
+.snel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:32px}
+.snelk{min-height:52px;justify-content:center;padding:0 10px;font-size:.92rem;background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.snelk .c{width:auto;height:auto;border-radius:0;border:0;background:none;box-shadow:none}
+.snelk:first-child .c{background:none;color:inherit;border:0}
+.snelk:first-child{background:var(--ink);color:var(--wit)}
+.groep{margin-bottom:30px}
+.kaart.lijst{border-radius:0}
+.mrij{padding:12px 0}
+.ikop{align-items:flex-start;text-align:left}.ikop>div{align-items:flex-start}.ikop h1{text-align:left}.ikop .sub{justify-content:flex-start}
+.kopregel:has(.ikop){justify-content:flex-start}
+.itegel{width:auto;height:auto}.itegel svg.ci{width:34px;height:34px}
+.rondjes{margin:0 0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch;overflow:visible}
+.rond{flex-direction:column;gap:6px;min-height:72px;font-size:.78rem;padding:8px 4px;border-bottom:1px solid var(--sep)}
+.rond:nth-child(3n){border-right:0}
+.rondjes .rond:nth-last-child(-n+3){border-bottom:0}
+dl.geg dd{text-align:right}
+.tabs{overflow-x:auto}
+.top,.top.gescrold{background:var(--bg);border-bottom:1px solid var(--sep);backdrop-filter:none;-webkit-backdrop-filter:none}
+.top.subpag .terug{color:var(--ink);font-weight:600}
+.knop.ikoon#zoekknop,.knop.ikoon#plusknop:not([hidden]){color:var(--ink)}
+.tabbar{background:var(--bg);border-top:2px solid var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabbar a,.tabbar button{color:var(--ink3);font:600 .66rem/1 var(--sys);position:relative}
+.tabbar .act{color:var(--ink)}
+.tabbar .act::after{content:"";position:absolute;top:-2px;left:22%;right:22%;height:4px;background:var(--rood)}
+.filters .veld.b input{background:var(--vlak2);border-radius:0}
+.filters select{border-radius:0;border:1.5px solid var(--ink);background-color:transparent;font-weight:600}
+#resultaat{background:transparent;border-radius:0;border-top:2px solid var(--ink)}
+dialog{border-radius:0}
+}
+
+.bcel span{letter-spacing:0;word-spacing:normal;font-stretch:100%}
+.vd i{font-style:normal}
+@media(max-width:900px){
+.bord{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bord .bcel{border:0;border-top:1px solid var(--sep);padding:12px 0 14px}
+.bord .bcel.hoofd{border-top:0;grid-column:1/-1}
+.bord .bcel:nth-child(even){border-right:1px solid var(--sep);padding-right:12px}
+.bord .bcel:nth-child(odd):not(.hoofd){padding-left:14px}
+.bord .bcel:last-child:nth-child(even){grid-column:1/-1;border-right:0}
+.vd i{display:none}
+.rondjes{display:flex}
+.rond{flex:1 1 0;min-width:0;border-bottom:0;padding:8px 2px;font-size:.74rem}
+.rond:nth-child(3n){border-right:1px solid var(--sep)}.rond:last-child{border-right:0}
+}
+
+@media(max-width:900px){
+.bord{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.bord .bcel{border-right:0!important;padding:10px 8px 12px 0!important;grid-column:auto!important}
+.bord .bcel:not(.hoofd){border-left:0}
+.bord .bcel:nth-child(3),.bord .bcel:nth-child(4),.bord .bcel:nth-child(6){padding-left:10px!important;border-left:1px solid var(--sep)}
+.bord .bcel.hoofd{grid-column:1/-1!important;flex-direction:row;align-items:baseline;gap:12px;padding:4px 0 10px!important}
+.bord .bcel.hoofd b{font-size:4.4rem}.bord .bcel.hoofd span{font-size:1rem;color:var(--ink)}
+.bord .bcel b{font-size:2.1rem}.bord .bcel span{font-size:.8rem;line-height:1.25}
+.verdeling{height:24px;margin-bottom:22px}
+.snel{margin-bottom:28px}.snelk{min-height:48px}
+}
+@media(max-width:900px){.bord .bcel:not(.hoofd){border-top:1px solid var(--sep)!important;border-bottom:0!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -866,27 +1068,17 @@ function overzicht() {
   const act = ms.flatMap(m => (m.log || []).map(l => ({...l, m}))).sort((a, b) => b.t - a.t).slice(0, 15);
   const leegDb = !ms.length;
   return `
-  <h1 class="groottitel">Overzicht</h1>
-  <section class="held">
-    <div class="heldtekst">
-      <div class="sub">${fd(v)}${S.ik ? ' · ' + persoon(S.ik) : ''}</div>
-      <div class="heldtitel">Beschikbaarheid</div>
-      <p>${leegDb ? 'Er is nog geen materieel geregistreerd.' + (S.magBeheren ? ' Leg eerst locaties en categorieën vast onder stamgegevens en voeg daarna materieel toe of importeer een CSV-bestand.' : ' De beheerder kan materieel toevoegen.') : 'Scan een QR-label of NFC-tag om materieel uit te geven, in te nemen of een gebrek te melden.'}</p>
-      ${leegDb && S.magBeheren ? '<div class="rij"><button class="knop wit" type="button" data-actie="stamgaan">Naar stamgegevens</button></div>' : ''}${!leegDb && S.magBeheren ? '<div class="rij heldknop"><button class="knop glas" type="button" data-actie="nieuw">Nieuw materieel</button></div>' : ''}
-    </div>
-    <div class="heldcijfer">
-      <div class="ring">${ring(VERDEEL.map(([k, , , c]) => [tel(k), c]), actief.length)}<div class="ringmid"><b>${tel('beschikbaar')}</b><span>van ${actief.length}<br>beschikbaar</span></div></div>
-      <div class="leg">${VERDEEL.map(([k, l, , c]) => `<div><i style="background:${c}"></i>${l}<b>${tel(k)}</b></div>`).join('')}</div>
-    </div>
+  <div class="paginakop"><h1 class="groottitel">Overzicht</h1><span class="datum">${fd(v)}${S.ik ? ' · ' + persoon(S.ik) : ''}</span></div>
+  ${leegDb ? `<section class="leegbord"><p>${'Er is nog geen materieel geregistreerd.' + (S.magBeheren ? ' Leg eerst locaties en categorieën vast onder stamgegevens en voeg daarna materieel toe of importeer een CSV-bestand.' : ' De beheerder kan materieel toevoegen.')}</p>${S.magBeheren ? '<button class="knop p" type="button" data-actie="stamgaan">Naar stamgegevens</button>' : ''}</section>` : `
+  <section class="bord">
+    <a class="bcel hoofd" href="#materieel"><b>${tel('beschikbaar')}</b><span>beschikbaar van ${actief.length}</span></a>
+    <a class="bcel" href="#uitgifte"><b>${tel('uitgegeven')}</b><span>uitgegeven</span></a>
+    <a class="bcel ${laat.length ? 'alarm' : ''}" href="#uitgifte"><b>${laat.length}</b><span>retour te laat</span></a>
+    <a class="bcel ${tel('defect') + tel('onderhoud') ? 'alarm' : ''}" href="#onderhoud"><b>${tel('defect') + tel('onderhoud')}</b><span>defect of in onderhoud</span></a>
+    <a class="bcel ${verlopen.length ? 'alarm' : ''}" href="#onderhoud"><b>${verlopen.length}</b><span>keuring verlopen</span></a>
+    <a class="bcel ${meld.length ? 'alarm' : ''}" href="#meldingen"><b>${meld.length}</b><span>open meldingen</span></a>
   </section>
-  <div class="cijfers">
-    <a class="cijfer" href="#uitgifte"><small>Uitgegeven</small><b>${tel('uitgegeven')}</b></a>
-    <a class="cijfer ${laat.length ? 'alarm' : ''}" href="#uitgifte"><small>Retour te laat</small><b>${laat.length}</b></a>
-    <a class="cijfer ${tel('defect') + tel('onderhoud') ? 'letop' : ''}" href="#onderhoud"><small>Defect of in onderhoud</small><b>${tel('defect') + tel('onderhoud')}</b></a>
-    <a class="cijfer ${verlopen.length ? 'alarm' : ''}" href="#onderhoud"><small>Keuring verlopen</small><b>${verlopen.length}</b></a>
-    <a class="cijfer ${binnenkort.length ? 'letop' : ''}" href="#onderhoud"><small>Keuring binnenkort</small><b>${binnenkort.length}</b></a>
-    <a class="cijfer ${meld.length ? 'letop' : ''}" href="#meldingen"><small>Open meldingen</small><b>${meld.length}</b></a>
-  </div>
+  <div class="verdeling" role="img" aria-label="Verdeling van ${actief.length} stuks materieel">${VERDEEL.filter(([k]) => tel(k)).map(([k, l]) => `<div class="vd ${k}" style="flex:${tel(k)}"><span><i>${l} </i>${tel(k)}</span></div>`).join('')}</div>`}
   <nav class="snel" aria-label="Snelle acties">
     <a class="snelk" href="#scannen"><span class="c">${ik('scan')}</span><span>Scannen</span></a>
     ${S.magSchrijven ? `<button type="button" class="snelk" data-actie="snel"><span class="c">${ik('uit')}</span><span>Snel uitgeven</span></button>` : ''}
