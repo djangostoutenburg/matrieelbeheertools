@@ -2,13 +2,11 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f3ef" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0f0e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Materieelbeheer</title>
-<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Rustig, modern ontwerp in wit met diep bosgroen, een statusring, snelle acties, lijsten om door te tikken en iconen per soort materieel: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Native app-gevoel met het systeemlettertype, gegroepeerde lijsten en diep bosgroen accent, een statusring, snelle acties, lijsten om door te tikken en iconen per soort materieel: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f7f7f5,#0f1110);--vlak:light-dark(#ffffff,#161918);--vlak2:light-dark(#fafaf8,#1b1e1d);
@@ -408,6 +406,152 @@ dl.geg{grid-template-columns:auto minmax(0,1fr);column-gap:16px}dl.geg dd{text-a
 .kopregel:has(.ikop){justify-content:center}
 .rondjes{justify-content:center}
 }
+/* ================= native app-laag ================= */
+:root{
+--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--bg:light-dark(#f2f2f7,#000000);--vlak:light-dark(#ffffff,#1c1c1e);--vlak2:light-dark(#f7f7fa,#242426);
+--ink:light-dark(#000000,#ffffff);--ink2:light-dark(#3c3c43,#ebebf5);--ink3:light-dark(#8a8a8e,#8d8d93);
+--lijn:light-dark(#d8d8dd,#38383a);--lijn2:light-dark(#e5e5ea,#2c2c2e);--grijsbg:light-dark(#e9e9ee,#2c2c2e);
+--sep:light-dark(#c6c6c8,#38383a);--kaartschaduw:none;--kop:var(--sys)}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sys);font-size:16px;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.zij,.top,.tabbar,.knop,.rond,.snelk,.mrij,.nav,.tabs,.groepkop,.cijfer,.scantegel{-webkit-user-select:none;user-select:none}
+button,a,.knop{touch-action:manipulation}
+.mono,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:0}
+a{text-decoration:none;color:var(--bos)}a:hover{text-decoration:none;opacity:.8}
+h1{font:700 2.1rem/1.12 var(--sys);letter-spacing:-.02em}
+h2{font:600 1.06rem/1.3 var(--sys);letter-spacing:-.01em}
+.groottitel{margin:2px 0 16px}
+.sub{font-size:.9rem}
+/* kaarten en lijsten: gegroepeerd zoals iOS */
+.kaart{border:0;border-radius:12px;box-shadow:none;background:var(--vlak)}
+.kkop{border-bottom:.5px solid var(--sep);padding:14px 16px}
+.kbody{padding:16px}.kvoet{border-top:.5px solid var(--sep);background:transparent}
+.groepkop{padding:0 16px 7px}.groepkop h2{font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.groepkop a{font-size:.95rem;font-weight:400}
+.mrij{position:relative;border-top:0;min-height:60px;padding:10px 16px;gap:13px}
+.mrij+.mrij::before,.leegrij+.mrij::before{content:"";position:absolute;top:0;left:71px;right:0;border-top:.5px solid var(--sep)}
+a.mrij:hover{background:transparent;opacity:1}a.mrij:active{background:var(--grijsbg)}
+.mico{width:42px;height:42px;border-radius:10px}
+.mtxt b{font-weight:500;font-size:1rem;letter-spacing:-.015em}.mtxt small{font-size:.84rem;letter-spacing:-.005em}
+svg.chev{width:16px;height:16px;color:light-dark(#c4c4c7,#5a5a5e);opacity:1;stroke-width:2.4}
+th{font-weight:500;color:var(--ink3);border-bottom:.5px solid var(--sep)}
+th,td{border-top:.5px solid var(--sep)}
+dl.geg dt,dl.geg dd{border-bottom:.5px solid var(--sep)}
+dl.geg dt{color:var(--ink)}dl.geg dd{color:var(--ink3);font-weight:400}
+/* knoppen zoals iOS */
+.knop{border:0;background:var(--grijsbg);color:var(--bos);font-weight:600;border-radius:10px;min-height:40px}
+.knop:hover{background:light-dark(#e1e1e6,#353537);border:0}
+.knop.p,.knop.a{background:var(--bosk);color:#fff}
+.knop.g{color:var(--rood)}
+.knop.k{min-height:32px;border-radius:8px}
+.knop.wit{background:#fff;color:var(--bosk)}.knop.glas{background:#ffffff1f;color:#fff}
+input,select,textarea{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:10px;min-height:44px}
+input:hover,select:hover,textarea:hover{border:0}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--bos)}
+.top form input{background:light-dark(#e3e3e8,#1c1c1e)}
+label{font-weight:500;color:var(--ink3);font-size:.8rem}
+.filters{border-bottom:.5px solid var(--sep)}
+/* statuslabels */
+.st{font-weight:600}
+/* groene kaart */
+.held{border-radius:16px}
+.heldtitel{font:600 1.35rem/1.2 var(--sys);color:#fff;letter-spacing:-.02em;margin-bottom:4px}
+.held p{font-size:.95rem}
+/* tegels */
+.cijfer{border:0;border-radius:12px}.cijfer b{font-weight:700;letter-spacing:-.03em}
+.snelk{border:0;border-radius:14px}
+.rond .c{border:0;background:var(--vlak)}
+/* segmentbediening */
+.tabs{background:light-dark(#e6e6eb,#1c1c1e);border-radius:9px;padding:2px}
+.tabs a,.tabs button{border-radius:7px;padding:6px 14px;font-size:.86rem;font-weight:500;color:var(--ink)}
+.tabs .act{background:light-dark(#fff,#5a5a5e);box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
+/* bladen */
+dialog{border-radius:14px}
+dialog::backdrop{background:#00000066;backdrop-filter:none}
+.dkop{border-bottom:.5px solid var(--sep)}.dvoet{border-top:.5px solid var(--sep);background:var(--vlak)}
+.dkop h2{font-weight:600;font-size:1.06rem}
+/* bovenbalk: doorzichtig, titel en waas bij scrollen */
+.top{background:transparent;border-bottom:.5px solid transparent;transition:background .2s,border-color .2s;backdrop-filter:none;-webkit-backdrop-filter:none;position:sticky}
+.top.gescrold{background:light-dark(#f9f9f9d9,#161616d9);border-bottom-color:var(--sep);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}
+.ttl{position:absolute;left:50%;transform:translateX(-50%);max-width:50%;font:600 1.02rem var(--sys);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
+.top.gescrold .ttl{opacity:1}
+/* ================= computer: vast app-venster ================= */
+@media(min-width:901px){
+html,body{height:100%;overflow:hidden}
+.app{height:100vh;min-height:0;grid-template-columns:248px minmax(0,1fr)}
+.zij{height:100vh;background:light-dark(#e9e9ed,#1c1c1e);border-right:.5px solid var(--sep);padding:14px 10px}
+.merk{padding:6px 8px 18px}
+.nav a{min-height:34px;padding:6px 10px;font-size:.92rem;border-radius:7px;color:var(--ink)}
+.nav a svg{color:var(--bos)}
+.nav a:hover{background:light-dark(#dcdce1,#2c2c2e)}
+.nav a.act{background:light-dark(#d4d4da,#3a3a3c);color:var(--ink);font-weight:500;box-shadow:none}.nav a.act svg{color:var(--bos)}
+.nav .kop{padding:16px 10px 4px;font-size:.72rem;font-weight:600;color:var(--ink3)}
+.zijvoet{border-top:.5px solid var(--sep)}
+.inhoud{display:flex;flex-direction:column;height:100vh;min-height:0;min-width:0}
+.top{flex:none;position:relative;background:var(--bg);padding:10px 28px;border-bottom:.5px solid var(--sep)}
+.top.gescrold{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.top .ttl{display:none}
+main{flex:1;min-height:0;overflow-y:auto;padding:26px 32px 40px;overscroll-behavior:contain}
+main.splitmodus{padding:0;overflow:hidden}
+.split{display:grid;grid-template-columns:340px minmax(0,1fr);height:100%}
+.splitlijst{overflow-y:auto;background:var(--vlak);border-right:.5px solid var(--sep);overscroll-behavior:contain}
+.splitzoek{position:sticky;top:0;z-index:2;padding:12px;background:var(--vlak);border-bottom:.5px solid var(--sep)}
+.splitzoek input{min-height:36px;font-size:15px}
+.splitlijst .mrij{margin:0 8px;border-radius:10px;min-height:58px;padding:8px 10px}
+.splitlijst .mrij+.mrij::before{left:62px;right:10px}
+.splitlijst .mrij.gekozen{background:var(--bosk)}.splitlijst .mrij.gekozen::before,.splitlijst .mrij.gekozen+.mrij::before{border-color:transparent}
+.splitlijst .mrij.gekozen .mtxt b,.splitlijst .mrij.gekozen .mtxt small{color:#fff}
+.splitlijst .mrij.gekozen .mico{background:#ffffff26;color:#fff}
+.splitdetail{overflow-y:auto;padding:26px 32px 40px;overscroll-behavior:contain}
+.splitdetail .raster21{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1500px){.splitdetail .raster21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+h1{font-size:1.75rem}
+}
+/* ================= telefoon ================= */
+@media(max-width:900px){
+body{font-size:16px}
+h1{font-size:2.125rem;line-height:1.2;letter-spacing:.01em;font-weight:700}
+.top{padding:max(6px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));min-height:50px}
+.top:not(.subpag) .mmerk{opacity:1}
+.mmerk b{font-weight:600;font-size:1rem}
+.knop.ikoon#zoekknop{background:transparent;color:var(--bos);width:36px;min-height:36px}
+.knop.ikoon#zoekknop svg{width:22px;height:22px;stroke-width:2}
+.top.subpag .terug{font-weight:400;font-size:1.06rem;margin-left:-8px}
+.top.subpag .terug svg{width:28px;height:28px;stroke-width:2.2}
+main{padding:4px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
+.kaart,.kaart.lijst{border-radius:12px}
+.held{border-radius:16px}
+/* standaard tabbalk over de volle breedte */
+.tabbar{left:0;right:0;bottom:0;border:0;border-top:.5px solid light-dark(#0000004d,#ffffff26);border-radius:0;box-shadow:none;padding:4px max(4px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:light-dark(#f9f9f9f0,#161616f0);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}
+.tabbar a,.tabbar button{min-height:48px;gap:3px;font:500 .625rem/1 var(--sys);letter-spacing:.01em;color:light-dark(#8e8e93,#8d8d93);border-radius:0;padding:4px 0 2px}
+.tabbar svg.i{width:26px;height:26px;stroke-width:1.7}
+.tabbar .act{color:var(--bos)}.tabbar .act svg.i{stroke-width:2.1}
+.tabbar .scanb .c{width:auto;height:auto;margin:0;border:0;background:none;color:inherit;box-shadow:none;border-radius:0}
+.tabbar .scanb .c svg.i{width:26px;height:26px}
+.tdot{top:4px}
+.melding{bottom:calc(70px + env(safe-area-inset-bottom))}
+.snelk .c{border:0;box-shadow:none;border-radius:16px}
+.rond .c{box-shadow:none}
+.groepkop{padding:0 4px 7px}
+dl.geg dd{color:var(--ink3)}
+}
+
+.knop.ikoon#plusknop{display:none}
+@media(max-width:900px){
+.knop.ikoon#plusknop:not([hidden]){display:inline-flex;background:transparent;color:var(--bos);width:36px;min-height:36px;padding:0}
+.knop.ikoon#plusknop svg{width:24px;height:24px;stroke-width:2.2}
+.kopregel>.rij{display:none}
+.kaart:has(.filters){background:transparent;border-radius:0;overflow:visible}
+.filters{padding:0 0 14px;border:0;gap:8px;flex-wrap:wrap}
+.filters .veld.b{flex:0 0 100%}
+.filters .veld.b input{background:light-dark(#e3e3e8,#1c1c1e);min-height:38px;border-radius:10px}
+.filters .veld:not(.b){flex:0 0 auto}
+.filters select{width:auto;min-height:32px;padding:4px 28px 4px 12px;border-radius:999px;background-color:var(--vlak);font-size:14px;font-weight:500;color:var(--ink)}
+.filters{gap:6px}
+#resultaat{background:var(--vlak);border-radius:12px;overflow:hidden}
+#resultaat .kvoet{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -430,10 +574,12 @@ dl.geg{grid-template-columns:auto minmax(0,1fr);column-gap:16px}dl.geg dd{text-a
     </nav>
     <div class="zijvoet"><div class="avatar" id="ikInit"></div><div><b id="ikNaam">&nbsp;</b><span id="ikRol"></span></div></div>
   </aside>
-  <div>
+  <div class="inhoud">
     <header class="top" id="top">
       <a class="terug" id="terug" href="#overzicht"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span id="terugTekst">Overzicht</span></a>
+      <span class="ttl" id="ttl"></span>
       <a class="mmerk" href="#overzicht"><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3v2h-3zM14 18h2v3h-2z"/></svg></span><b id="morg">Materieelbeheer</b></a>
+      <button class="knop ikoon" type="button" id="plusknop" data-actie="nieuw" aria-label="Nieuw materieel" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="knop ikoon" type="button" id="zoekknop" aria-label="Zoeken"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
       <button class="knop menuknop" type="button" id="menuknop" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <form id="zoekform"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="zoek" placeholder="Zoek code, naam, serienummer" aria-label="Zoeken"><button class="knop" type="submit">Zoek</button></form>
@@ -630,7 +776,7 @@ function route() {
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('act', a.dataset.r === h || (a.dataset.r === 'materieel' && S.materieel.has(h))));
   $('#app').classList.remove('open');
   teken(true);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); $('#main').scrollTop = 0; document.querySelectorAll('.splitdetail').forEach(e => e.scrollTop = 0); balk();
   const mn = $('#main'); mn.classList.remove('in'); void mn.offsetWidth; mn.classList.add('in');
 }
 function teken(nieuw) {
@@ -639,24 +785,39 @@ function teken(nieuw) {
   const act = document.activeElement;
   if (!nieuw && act && main.contains(act) && /INPUT|TEXTAREA|SELECT/.test(act.tagName) && act.closest('[data-vast]')) {
     const res = $('#resultaat'); if (res && ROUTES[huidige]?.resultaat) { res.innerHTML = ROUTES[huidige].resultaat(); return; }
+    const sr = $('#splitres'); if (sr) { sr.innerHTML = splitLijst(); return; }
   }
   if (!nieuw && act && main.contains(act) && /INPUT|TEXTAREA|SELECT/.test(act.tagName)) { uitgesteld = true; return; }
   const f = ROUTES[huidige];
   if (f) main.innerHTML = f();
-  else if (S.materieel.has(huidige)) main.innerHTML = itemView(S.materieel.get(huidige));
+  else if (S.materieel.has(huidige)) main.innerHTML = breed.matches ? `<div class="split"><aside class="splitlijst"><div class="splitzoek" data-vast><input type="search" data-filter="q" value="${esc(S.filter.q)}" placeholder="Zoeken in materieel" aria-label="Zoeken in materieel"></div><div id="splitres">${splitLijst()}</div></aside><div class="splitdetail">${itemView(S.materieel.get(huidige))}</div></div>` : itemView(S.materieel.get(huidige));
   else if (/^[a-z]+-\d+$/.test(huidige)) main.innerHTML = `<div class="kaart"><div class="kbody"><h1>Niet gevonden</h1><p>Er is geen materieel met code ${esc(huidige.toUpperCase())}.</p><a class="knop" href="#materieel">Naar de materieellijst</a></div></div>`;
   else main.innerHTML = overzicht();
+  main.classList.toggle('splitmodus', !!main.querySelector('.split'));
+  requestAnimationFrame(balk);
   const n = lijst('meldingen').filter(x => x.status !== 'afgehandeld').length;
   $('#tmeld').hidden = !n; $('#tmeld').textContent = n; $('#tmeld2').hidden = !n;
   $('#morg').textContent = S.inst.organisatie || 'Materieelbeheer';
   $('#orgnaam').textContent = S.inst.organisatie || 'Materieelbeheer';
   const wortel = ['overzicht', 'materieel', 'scannen', 'uitgifte'].includes(huidige) || !huidige;
   $('#top').classList.toggle('subpag', !wortel);
+  $('#plusknop').hidden = !(S.magBeheren && huidige === 'materieel');
   const naarLijst = S.materieel.has(huidige) || /^[a-z]+-\d+$/.test(huidige);
   $('#terug').setAttribute('href', naarLijst ? '#materieel' : '#overzicht'); $('#terugTekst').textContent = naarLijst ? 'Materieel' : 'Overzicht';
   $('#ikInit').textContent = S.ik ? initialen(naam(S.ik)) : '–';
 }
 window.addEventListener('hashchange', route);
+function balk() {
+  const h = document.querySelector('main h1');
+  $('#ttl').textContent = h ? h.textContent.replace(/^[A-Z]+-\d+\s*·?\s*/, '') : '';
+  const y = Math.max(window.scrollY, $('#main').scrollTop, ...[...document.querySelectorAll('.splitdetail')].map(e => e.scrollTop));
+  $('#top').classList.toggle('gescrold', y > 24);
+}
+window.addEventListener('scroll', balk, {passive: true});
+$('#main').addEventListener('scroll', balk, {passive: true, capture: true});
+document.addEventListener('scroll', balk, {passive: true, capture: true});
+const breed = matchMedia('(min-width: 1200px)');
+breed.addEventListener('change', () => teken(true));
 $('#menuknop').addEventListener('click', e => { e.stopPropagation(); $('#app').classList.toggle('open'); });
 $('#meerknop').addEventListener('click', e => { e.stopPropagation(); $('#app').classList.toggle('open'); });
 $('#zoekknop').addEventListener('click', () => { const t = $('#top'); t.classList.toggle('zoek'); if (t.classList.contains('zoek')) $('#zoek').focus(); });
@@ -667,6 +828,10 @@ $('#zoekform').addEventListener('submit', e => {
   if (m) location.hash = m.id; else { S.filter.q = q; location.hash === '#materieel' ? teken(true) : location.hash = 'materieel'; }
   $('#zoek').value = ''; $('#zoek').blur(); $('#top').classList.remove('zoek');
 });
+function splitLijst() {
+  const r = gefilterd();
+  return r.length ? r.map(m => `<a class="mrij${m.id === huidige ? ' gekozen' : ''}" href="#${esc(m.id)}"><span class="mico">${catIcoon(m)}</span><span class="mtxt"><b>${esc(m.naam)}</b><small><span class="mono">${esc(m.code)}</span> · ${esc(STATUS[m.status] || '')}</small></span></a>`).join('') : '<div class="leegrij">Geen materieel gevonden.</div>';
+}
 function zoekItem(waarde) {
   waarde = waarde.trim(); const h = waarde.match(/#([a-z0-9-]+)\s*$/i);
   const sleutel = (h ? h[1] : waarde).toLowerCase();
@@ -701,10 +866,11 @@ function overzicht() {
   const act = ms.flatMap(m => (m.log || []).map(l => ({...l, m}))).sort((a, b) => b.t - a.t).slice(0, 15);
   const leegDb = !ms.length;
   return `
+  <h1 class="groottitel">Overzicht</h1>
   <section class="held">
     <div class="heldtekst">
       <div class="sub">${fd(v)}${S.ik ? ' · ' + persoon(S.ik) : ''}</div>
-      <h1>Overzicht</h1>
+      <div class="heldtitel">Beschikbaarheid</div>
       <p>${leegDb ? 'Er is nog geen materieel geregistreerd.' + (S.magBeheren ? ' Leg eerst locaties en categorieën vast onder stamgegevens en voeg daarna materieel toe of importeer een CSV-bestand.' : ' De beheerder kan materieel toevoegen.') : 'Scan een QR-label of NFC-tag om materieel uit te geven, in te nemen of een gebrek te melden.'}</p>
       ${leegDb && S.magBeheren ? '<div class="rij"><button class="knop wit" type="button" data-actie="stamgaan">Naar stamgegevens</button></div>' : ''}${!leegDb && S.magBeheren ? '<div class="rij heldknop"><button class="knop glas" type="button" data-actie="nieuw">Nieuw materieel</button></div>' : ''}
     </div>
@@ -781,7 +947,7 @@ function materieelLijst() {
     <div class="filters" data-vast>
       <div class="veld b"><label for="fq">Zoeken</label><input type="search" id="fq" data-filter="q" value="${esc(f.q)}" placeholder="Code, naam, merk, serienummer"></div>
       <div class="veld"><label for="fc">Categorie</label><select id="fc" data-filter="cat">${optiesColl('categorieen', f.cat, 'Alle categorieën')}</select></div>
-      <div class="veld"><label for="fs">Status</label><select id="fs" data-filter="status">${opties(STATUS, f.status, 'In gebruik (excl. afgeschreven)')}</select></div>
+      <div class="veld"><label for="fs">Status</label><select id="fs" data-filter="status">${opties(STATUS, f.status, 'Alle actieve')}</select></div>
       <div class="veld"><label for="fl">Locatie</label><select id="fl" data-filter="loc">${optiesColl('locaties', f.loc, 'Alle locaties')}</select></div>
       <div class="veld"><label for="fk">Keuring</label><select id="fk" data-filter="keuring">${opties({verlopen:'Verlopen', binnenkort:'Binnenkort'}, f.keuring, 'Alle keuringen')}</select></div>
     </div>
@@ -1068,7 +1234,7 @@ document.addEventListener('click', e => {
 $('#topnieuw').addEventListener('click', () => materieelForm(null));
 document.addEventListener('input', e => {
   const f = e.target.dataset.filter; if (!f) return;
-  S.filter[f] = e.target.value; const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat();
+  S.filter[f] = e.target.value; const r = $('#resultaat'); if (r) r.innerHTML = materieelLijst.resultaat(); const sr = $('#splitres'); if (sr) sr.innerHTML = splitLijst();
 });
 document.addEventListener('change', e => {
   const t = e.target;
