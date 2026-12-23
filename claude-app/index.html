@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1110" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Materieelbeheer</title>
-<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Rustig, modern ontwerp in zwart-wit: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
+<meta name="claude:search" content="Materieelbeheersysteem voor groenaannemers, gemeentewerven en hoveniers. Rustig, modern ontwerp in zwart-wit: op de computer met een zijbalk, op de telefoon als app met een tabbalk onderin en een centrale scanknop. Registreer machines en gereedschap met QR-labels of NFC-tags, druk QR-labels af en leg uitgifte, inname, keuringen, onderhoud, schademeldingen en reserveringen vast door een QR-code te scannen. Werkt als gedeelde gereedschaps- en assetadministratie met overzichten en rapportages.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +123,7 @@ legend{font:600 .9rem var(--kop);padding:0 6px}
 .tabs{display:flex;gap:24px;overflow-x:auto;border-bottom:1px solid var(--lijn);margin-bottom:20px}
 .tabs a,.tabs button{padding:10px 0;color:var(--ink3);border:0;background:none;font:inherit;font-weight:500;font-size:.9rem;cursor:pointer;white-space:nowrap;border-bottom:1.5px solid transparent;margin-bottom:-1px;text-decoration:none}
 .tabs a:hover,.tabs button:hover{color:var(--ink)}
+.tabs>*{flex:none}
 .tabs .act{color:var(--ink);border-bottom-color:var(--ink)}
 .kaart .tabs{padding:0 20px;margin-bottom:8px}
 .tijd{list-style:none;margin:0;padding:4px 20px 12px}
@@ -147,7 +148,9 @@ dialog form{margin:0}.dkop{padding:20px 24px;display:flex;justify-content:space-
 .acties{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .acties .knop.blok svg{color:var(--ink3)}.acties .knop.p svg{color:inherit}
 .scantegel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:32px 20px;margin:0;border:1.5px dashed light-dark(#cfcfc9,#3a3f3c);border-radius:var(--r);cursor:pointer;color:var(--ink);font-weight:400}
-.scantegel:hover{border-color:var(--ink3);background:var(--vlak2)}
+button.scantegel{width:100%;background:none;font:inherit}
+.nfclink{flex-wrap:nowrap}.nfclink input{font-size:13px;color:var(--ink2);min-height:34px;padding:6px 10px}
+.nfc p{margin:0 0 10px}.scantegel:hover{border-color:var(--ink3);background:var(--vlak2)}
 .scantegel .c{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--vlak);display:grid;place-items:center;margin-bottom:8px}
 .scantegel .c svg{width:28px;height:28px}
 .scantegel b{font:600 1.05rem var(--kop)}.scantegel span:last-child{font-size:.85rem;color:var(--ink3);max-width:34ch}
@@ -464,8 +467,11 @@ function zoekItem(waarde) {
   waarde = waarde.trim(); const h = waarde.match(/#([a-z0-9-]+)\s*$/i);
   const sleutel = (h ? h[1] : waarde).toLowerCase();
   if (S.materieel.has(sleutel)) return S.materieel.get(sleutel);
-  return lijst('materieel').find(m => (m.serienummer || '').toLowerCase() === sleutel) || null;
+  const n = nfcNorm(waarde);
+  return lijst('materieel').find(m => (m.serienummer || '').toLowerCase() === sleutel) || (n.length >= 6 ? lijst('materieel').find(m => m.nfcId && nfcNorm(m.nfcId) === n) : null) || null;
 }
+const nfcNorm = v => String(v || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
+const nfcKan = () => 'NDEFReader' in window;
 
 /* ================================================================== VIEWS */
 const VERDEEL = [['beschikbaar', 'Beschikbaar', '#3d7a5c'], ['uitgegeven', 'Uitgegeven', '#6b87a8'], ['onderhoud', 'In onderhoud', '#c49a55'], ['defect', 'Defect', '#b85a4e'], ['vermist', 'Vermist', '#8e8a96'], ['gereserveerd', 'Gereserveerd', '#9fb5a8']].filter(([k]) => k in STATUS);
@@ -526,7 +532,7 @@ function tijdlijn(regels, metItem) {
 function gefilterd() {
   const f = S.filter, q = f.q.toLowerCase();
   return lijst('materieel').filter(m =>
-    (!q || [m.code, m.naam, m.merk, m.model, m.serienummer, m.kenteken].some(x => (x || '').toLowerCase().includes(q))) &&
+    (!q || [m.code, m.naam, m.merk, m.model, m.serienummer, m.kenteken, m.nfcId].some(x => (x || '').toLowerCase().includes(q))) &&
     (f.status ? m.status === f.status : m.status !== 'afgeschreven') &&
     (!f.cat || m.categorie === f.cat) && (!f.loc || m.locatie === f.loc) &&
     (!f.keuring || keuringStatus(m) === f.keuring)
@@ -615,6 +621,14 @@ function itemView(m) {
       <div class="kaart"><div class="kkop"><h2>QR-code</h2></div><div class="kbody qr">${qrSvg(qrLink(m))}<div class="code">${esc(m.code)}</div>
         <p class="klein grijs" style="word-break:break-all">${esc(qrLink(m))}</p>
         <div class="rij" style="justify-content:center"><button class="knop k" data-actie="label" data-id="${esc(m.id)}">Label downloaden</button></div></div></div>
+      <div class="kaart"><div class="kkop"><h2>NFC-tag</h2>${m.nfcId || m.nfcBeschreven ? '<span class="st st-ok">Gekoppeld</span>' : '<span class="st">Geen tag</span>'}</div><div class="kbody nfc">
+        ${m.nfcId ? `<dl class="geg"><dt>Tag-ID</dt><dd class="mono">${esc(m.nfcId)}</dd></dl>` : ''}
+        ${m.nfcBeschreven ? `<p class="klein grijs">Link op de tag gezet op ${fdt(m.nfcBeschreven)}.</p>` : ''}
+        ${S.magBeheren ? `<p class="klein">Zet deze link op een NFC-tag (NTAG213 of groter). Een telefoon opent dit materieel dan door de tag tegen de telefoon te houden.</p>
+        <div class="rij nfclink"><input id="nfcLink" readonly value="${esc(qrLink(m))}" aria-label="Link voor de NFC-tag"><button class="knop k" type="button" data-actie="nfckopie">Kopieer</button></div>
+        <div class="rij" style="margin-top:10px">${nfcKan() ? `<button class="knop k p" data-actie="nfcschrijf" data-id="${esc(m.id)}">Tag beschrijven</button>` : ''}<button class="knop k" data-actie="nfckoppel" data-id="${esc(m.id)}">${m.nfcId ? 'Andere tag koppelen' : 'Tag-ID koppelen'}</button>${m.nfcId || m.nfcBeschreven ? `<button class="knop k g" data-actie="nfcwis" data-id="${esc(m.id)}">Ontkoppelen</button>` : ''}</div>
+        ${nfcKan() ? '' : '<p class="hulp">Deze browser kan zelf geen tags beschrijven. Kopieer de link en zet hem op de tag met een gratis NFC-app, bijvoorbeeld NFC Tools (iPhone en Android).</p>'}` : '<p class="klein grijs">Houd de tag tegen de telefoon om dit materieel te openen.</p>'}
+      </div></div>
       ${S.magBeheren ? `<div class="kaart"><div class="kkop"><h2>Status wijzigen</h2></div><div class="kbody">
         <div class="veld"><select id="nieuweStatus">${Object.entries(STATUS).filter(([k]) => k !== 'uitgegeven').map(([k, v]) => `<option value="${k}"${m.status === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
         <div class="veld"><input id="statusToel" placeholder="Toelichting (optioneel)"></div>
@@ -757,14 +771,18 @@ function instellingenView() {
 /* ------------------------------------------------------------------ scannen */
 function scanView() {
   return `<div class="scan">
-  <div class="kopregel"><div><h1>QR-code scannen</h1><div class="sub">Open de camera-app van uw telefoon en richt die op het label. De link opent dit materieel direct hier.</div></div></div>
+  <div class="kopregel"><div><h1>Scannen</h1><div class="sub">Richt de camera van uw telefoon op het QR-label, of houd de telefoon tegen de NFC-tag. De link opent het materieel direct hier.</div></div></div>
   <div class="kaart"><div class="kbody">
     <label class="scantegel" for="scanfoto"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Foto van het label maken</b><span>De code wordt uit de foto gelezen. De foto wordt niet opgeslagen.</span></label>
     <input type="file" id="scanfoto" accept="image/*" capture="environment" class="verborgen">
     <p id="scanstatus" class="klein" style="margin:.6rem 0 0"></p>
   </div></div>
-  <div class="kaart"><div class="kbody"><form id="handform" class="rij" style="flex-wrap:nowrap"><input id="handcode" placeholder="Code, bijv. MB-00012, of serienummer" autocomplete="off" aria-label="Code"><button class="knop" type="submit">Zoek</button></form>
-  <div class="hulp">Werkt ook met een bluetooth- of USB-handscanner: klik in het veld en scan.</div></div></div></div>`;
+  <div class="kaart"><div class="kbody">
+    <button type="button" class="scantegel nfctegel" data-actie="nfclees"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a8.5 8.5 0 0 1 0 12M13 3.5a12 12 0 0 1 0 17M17.5 9.5v5"/></svg></span><b>NFC-tag lezen</b><span>${nfcKan() ? 'Tik hier en houd de tag tegen de achterkant van de telefoon.' : 'Houd de tag tegen de telefoon (iPhone: bovenkant, Android: achterkant). De telefoon opent de link vanzelf, ook zonder deze pagina.'}</span></button>
+    <p id="nfcstatus" class="klein" style="margin:.6rem 0 0"></p>
+  </div></div>
+  <div class="kaart"><div class="kbody"><form id="handform" class="rij" style="flex-wrap:nowrap"><input id="handcode" placeholder="Code, serienummer of NFC-tag-ID" autocomplete="off" aria-label="Code"><button class="knop" type="submit">Zoek</button></form>
+  <div class="hulp">Werkt ook met een bluetooth- of USB-scanner voor QR-codes of NFC-tags: klik in het veld en scan.</div></div></div></div>`;
 }
 function leesFoto(bestand) {
   const status = $('#scanstatus'); status.textContent = 'Foto wordt gelezen…';
@@ -806,7 +824,7 @@ document.addEventListener('click', e => {
     label: () => labels([m]), labels: () => labels([...S.selectie].map(i => S.materieel.get(i)).filter(Boolean)), labelsalles: () => labels(gefilterd()),
     exporteren: exportMaterieel, importeren: () => $('#importbestand').click(), exportuitgiftes: exportUitgiftes, exportonderhoud: exportOnderhoud,
     snel: snelForm, stamnieuw: () => stamForm(t.dataset.soort, null), stambewerk: () => stamForm(t.dataset.soort, S[t.dataset.soort].get(id)),
-    stamwis: () => stamWis(t.dataset.soort, id), stamgaan: () => { location.hash = 'stamgegevens'; }, instopslaan: instOpslaan,
+    stamwis: () => stamWis(t.dataset.soort, id), nfclees: () => nfcLees(), nfcschrijf: () => nfcSchrijf(m), nfckoppel: () => nfcKoppel(m), nfcwis: () => nfcWis(m), nfckopie: () => nfcKopie(), stamgaan: () => { location.hash = 'stamgegevens'; }, instopslaan: instOpslaan,
   }[t.dataset.actie];
   if (a) a();
 });
@@ -831,6 +849,84 @@ document.addEventListener('submit', e => {
   if (m) location.hash = m.id; else $('#scanstatus').textContent = 'Geen materieel gevonden voor ' + v + '.';
 });
 
+/* ------------------------------------------------------------------ NFC */
+let nfcStop = null;
+function nfcFout(err) {
+  const n = err && err.name;
+  if (n === 'NotAllowedError') return 'NFC is niet toegestaan in deze weergave. Houd de tag gewoon tegen de telefoon: de link opent dan vanzelf.';
+  if (n === 'NotSupportedError') return 'NFC staat uit of wordt niet ondersteund op dit toestel. Zet NFC aan in de instellingen van de telefoon.';
+  if (n === 'NotReadableError') return 'NFC wordt al door een andere app gebruikt.';
+  if (n === 'AbortError') return '';
+  return 'NFC lezen lukte niet' + (err && err.message ? ': ' + err.message : '.');
+}
+const nfcTekst = rec => { try { return new TextDecoder(rec.encoding || 'utf-8').decode(rec.data); } catch { return ''; } };
+async function nfcScan(meld, klaar) {
+  if (!nfcKan()) { meld('Deze browser kan NFC niet direct lezen. Houd de tag tegen de telefoon: de link opent dan vanzelf. Met een USB- of bluetooth-NFC-lezer vult u het tag-ID in het zoekveld in.'); return; }
+  try {
+    if (nfcStop) nfcStop.abort();
+    nfcStop = new AbortController();
+    const r = new NDEFReader();
+    r.onreading = ev => {
+      nfcStop.abort(); nfcStop = null;
+      const teksten = [...(ev.message?.records || [])].filter(x => ['url', 'absolute-url', 'text'].includes(x.recordType)).map(nfcTekst);
+      klaar(nfcNorm(ev.serialNumber), teksten);
+    };
+    r.onreadingerror = () => meld('Tag gevonden maar niet leesbaar. Houd hem iets langer stil.');
+    await r.scan({signal: nfcStop.signal});
+    meld('Houd de NFC-tag tegen de achterkant van de telefoon…');
+  } catch (err) { meld(nfcFout(err)); }
+}
+function nfcLees() {
+  const st = $('#nfcstatus'); const meld = t => { if (st) st.textContent = t; else if (t) toast(t, true); };
+  nfcScan(meld, (id, teksten) => {
+    const m = teksten.map(zoekItem).find(Boolean) || (id && zoekItem(id));
+    if (m) { location.hash = m.id; return; }
+    meld(`Tag gelezen${id ? ' (ID ' + id + ')' : ''}, maar niet gekoppeld aan materieel.${S.magBeheren ? ' Open het materieel en kies "Tag-ID koppelen".' : ''}`);
+  });
+}
+async function nfcSchrijf(m) {
+  if (!m) return;
+  try {
+    toast('Houd een lege NFC-tag tegen de telefoon…');
+    await new NDEFReader().write({records: [{recordType: 'url', data: qrLink(m)}]});
+    await wijzig('materieel', m.id, {nfcBeschreven: Date.now(), log: logRegel(m, 'NFC-tag beschreven', '')});
+    toast('De link staat op de tag. Koppel eventueel ook het tag-ID.');
+  } catch (err) { const t = nfcFout(err); if (t) toast(t, true); }
+}
+function nfcKoppel(m) {
+  if (!m) return;
+  dialoog(`NFC-tag koppelen aan ${m.code}`, `
+    <p class="klein" style="margin-top:0">Lees het ID van de tag in. Daarna vindt het systeem dit materieel ook als de tag alleen een ID heeft, bijvoorbeeld met een USB-NFC-lezer aan de balie.</p>
+    ${nfcKan() ? `<button class="knop blok" type="button" id="nfcLeesKnop">Lees tag met deze telefoon</button><p class="hulp" id="nfcKoppelStatus"></p>` : ''}
+    ${veld('Tag-ID', `<input name="nfcId" id="nfcIdVeld" value="${esc(m.nfcId || '')}" autocomplete="off" placeholder="Bijv. 04A2B31C5F6E80">`, 'Klik in het veld en houd de tag tegen de USB- of bluetooth-lezer, of typ het ID over.')}`,
+    null, async w => {
+      const id = nfcNorm(w('nfcId'));
+      if (id.length < 6) throw fout('Vul een geldig tag-ID in (minstens 6 tekens).');
+      const ander = lijst('materieel').find(y => y.id !== m.id && nfcNorm(y.nfcId) === id);
+      if (ander) throw fout(`Deze tag is al gekoppeld aan ${ander.code}.`);
+      await wijzig('materieel', m.id, {nfcId: id, log: logRegel(m, 'NFC-tag gekoppeld', 'ID ' + id)});
+      toast('NFC-tag gekoppeld.');
+    });
+  const k = $('#nfcLeesKnop');
+  if (k) k.addEventListener('click', () => nfcScan(t => { $('#nfcKoppelStatus').textContent = t; }, id => {
+    if (!id) { $('#nfcKoppelStatus').textContent = 'De tag gaf geen ID door. Typ het ID over.'; return; }
+    $('#nfcIdVeld').value = id; $('#nfcKoppelStatus').textContent = 'Tag gelezen. Klik op Opslaan.';
+  }));
+}
+async function nfcWis(m) {
+  if (!m) return;
+  await wijzig('materieel', m.id, {nfcId: '', nfcBeschreven: null, log: logRegel(m, 'NFC-tag ontkoppeld', m.nfcId ? 'ID ' + m.nfcId : '')});
+  toast('NFC-tag ontkoppeld. Wis de link eventueel ook van de tag.');
+}
+async function nfcKopie() {
+  const v = $('#nfcLink'); if (!v) return;
+  v.select();
+  try { await navigator.clipboard.writeText(v.value); toast('Link gekopieerd.'); }
+  catch { try { document.execCommand('copy'); toast('Link gekopieerd.'); } catch { toast('Kopiëren lukt hier niet. Houd het veld ingedrukt en kies Kopiëren.', true); } }
+}
+$('#dlg').addEventListener('close', () => { if (nfcStop) { nfcStop.abort(); nfcStop = null; } });
+window.addEventListener('hashchange', () => { if (nfcStop) { nfcStop.abort(); nfcStop = null; } });
+
 /* ------------------------------------------------------------------ materieel formulier */
 function volgendeCode() {
   const pre = (S.inst.prefix || 'MB').toUpperCase(); let max = 0;
@@ -846,7 +942,7 @@ function materieelForm(m, kopie) {
     ${veld('Naam *', inp('naam', x.naam, 'required placeholder="Bijv. Bosmaaier"'))}
     ${veld('Code', inp('code', nieuw ? '' : x.code, nieuw ? `placeholder="${volgendeCode()}"` : 'readonly'), nieuw ? 'Leeg = automatisch.' : 'De code staat in de QR-code en kan niet worden gewijzigd.')}
     ${veld('Categorie', `<select name="categorie">${optiesColl('categorieen', x.categorie, '— kies —')}</select>`)}
-    ${veld('Merk', inp('merk', x.merk))}${veld('Type / model', inp('model', x.model))}${veld('Serienummer', inp('serienummer', kopie ? '' : x.serienummer))}
+    ${veld('Merk', inp('merk', x.merk))}${veld('Type / model', inp('model', x.model))}${veld('Serienummer', inp('serienummer', kopie ? '' : x.serienummer))}${veld('NFC-tag-ID', inp('nfcId', kopie ? '' : x.nfcId, 'autocomplete="off"'), 'Optioneel. Wordt ingevuld bij koppelen van een NFC-tag.')}
     ${veld('Bouwjaar', inp('bouwjaar', x.bouwjaar, 'inputmode="numeric"'))}${veld('Kenteken', inp('kenteken', kopie ? '' : x.kenteken))}${veld('Aantal', inp('aantal', x.aantal || 1, 'type="number" min="1"'), 'Voor sets onder één code.')}
   </div></fieldset>
   <fieldset><legend>Locatie en eigendom</legend><div class="velden">
@@ -874,8 +970,10 @@ function materieelForm(m, kopie) {
     if (nieuw && S.materieel.has(id)) throw fout(`Code ${code} is al in gebruik.`);
     const getal_ = k => { const v = num(w(k)); if (Number.isNaN(v)) throw fout(`Ongeldig getal bij ${k}.`); return v; };
     const cat = S.categorieen.get(w('categorie'));
+    const dubbelNfc = nfcNorm(w('nfcId')) && lijst('materieel').find(y => y.id !== id && nfcNorm(y.nfcId) === nfcNorm(w('nfcId')));
+    if (dubbelNfc) throw fout(`Deze NFC-tag is al gekoppeld aan ${dubbelNfc.code}.`);
     const d = {
-      code, naam: w('naam'), categorie: w('categorie'), merk: w('merk'), model: w('model'), serienummer: w('serienummer'), kenteken: w('kenteken'),
+      code, naam: w('naam'), categorie: w('categorie'), merk: w('merk'), model: w('model'), serienummer: w('serienummer'), nfcId: nfcNorm(w('nfcId')), kenteken: w('kenteken'),
       bouwjaar: w('bouwjaar'), aantal: Math.max(1, Number(w('aantal')) || 1), thuislocatie: w('thuislocatie'), locatie: w('locatie') || w('thuislocatie'),
       eigendom: w('eigendom'), leverancier: w('leverancier'), aankoopdatum: w('aankoopdatum'), waarde: getal_('waarde'),
       keuringPlicht: f.get('keuringPlicht') === '1',
@@ -1162,7 +1260,7 @@ async function download(bestandsnaam, inhoud) {
 }
 const csvCel = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 const csv = (kop, rijen) => '\ufeff' + [kop, ...rijen].map(r => r.map(csvCel).join(';')).join('\r\n');
-const KOLOMMEN = [['code', 'Code'], ['naam', 'Naam'], ['categorie', 'Categorie'], ['merk', 'Merk'], ['model', 'Type/model'], ['serienummer', 'Serienummer'], ['kenteken', 'Kenteken'], ['bouwjaar', 'Bouwjaar'], ['status', 'Status'], ['thuislocatie', 'Thuislocatie'], ['locatie', 'Huidige locatie'], ['eigendom', 'Eigendom'], ['aankoopdatum', 'Aankoopdatum'], ['waarde', 'Aankoopwaarde'], ['keuringPlicht', 'Keuringsplichtig'], ['keuringInterval', 'Keuringsinterval (mnd)'], ['laatsteKeuring', 'Laatste keuring'], ['volgendeKeuring', 'Volgende keuring'], ['urenstand', 'Urenstand'], ['aantal', 'Aantal'], ['opmerkingen', 'Opmerkingen']];
+const KOLOMMEN = [['code', 'Code'], ['naam', 'Naam'], ['categorie', 'Categorie'], ['merk', 'Merk'], ['model', 'Type/model'], ['serienummer', 'Serienummer'], ['nfcId', 'NFC-tag-ID'], ['kenteken', 'Kenteken'], ['bouwjaar', 'Bouwjaar'], ['status', 'Status'], ['thuislocatie', 'Thuislocatie'], ['locatie', 'Huidige locatie'], ['eigendom', 'Eigendom'], ['aankoopdatum', 'Aankoopdatum'], ['waarde', 'Aankoopwaarde'], ['keuringPlicht', 'Keuringsplichtig'], ['keuringInterval', 'Keuringsinterval (mnd)'], ['laatsteKeuring', 'Laatste keuring'], ['volgendeKeuring', 'Volgende keuring'], ['urenstand', 'Urenstand'], ['aantal', 'Aantal'], ['opmerkingen', 'Opmerkingen']];
 function exportMaterieel() {
   const r = gefilterd().map(m => KOLOMMEN.map(([k]) => k === 'categorie' ? catNaam(m.categorie) : k === 'thuislocatie' || k === 'locatie' ? locNaam(m[k]) : k === 'status' ? STATUS[m.status] : k === 'eigendom' ? EIGENDOM[m.eigendom] : k === 'keuringPlicht' ? (m.keuringPlicht ? 'ja' : 'nee') : /datum|Keuring$/.test(k) && m[k] ? fd(m[k]) : (k === 'waarde' || k === 'urenstand') && m[k] != null ? String(m[k]).replace('.', ',') : m[k] ?? ''));
   download(`materieel-${vandaag()}.csv`, csv(KOLOMMEN.map(k => k[1]), r));
@@ -1211,6 +1309,7 @@ function importeer(bestand) {
         if (!/^[a-z]+-[a-z0-9-]+$/.test(id)) throw new Error(`ongeldige code ${code}`);
         const doc = bestaand ? {} : {code, status: 'beschikbaar', uitgifte: null, aangemaakt: Date.now(), eigendom: 'eigen', aantal: 1, log: [{t: Date.now(), u: S.ik || '', a: 'Geïmporteerd', x: ''}]};
         for (const k of ['naam', 'merk', 'model', 'serienummer', 'kenteken', 'bouwjaar', 'opmerkingen']) if (d[k]) doc[k] = d[k];
+        if (d.nfcId) doc.nfcId = nfcNorm(d.nfcId);
         if (d.aantal) doc.aantal = Math.max(1, Number(d.aantal) || 1);
         for (const k of ['waarde', 'urenstand']) if (d[k]) { const n = num(d[k]); if (Number.isNaN(n)) throw new Error(`ongeldig getal ${d[k]}`); doc[k] = n; if (k === 'urenstand') doc.uren = true; }
         for (const k of ['aankoopdatum', 'laatsteKeuring', 'volgendeKeuring']) if (d[k]) { doc[k] = dat(d[k]); if (!doc[k]) throw new Error(`ongeldige datum ${d[k]}`); }
