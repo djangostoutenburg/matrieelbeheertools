@@ -760,6 +760,12 @@ dialog .dkop{touch-action:none}
 @media(display-mode:standalone){.tuin::before{opacity:1}}
 .landschap .l1{stop-color:light-dark(#b9dcea,#0d1b29)}
 }
+
+/* overzicht op de telefoon: effen luchtkleur in de bovenbalk, zodat Safari niet vervaagt */
+@media(max-width:900px){
+.top.lucht{background:light-dark(#b9dcea,#0d1b29)!important;border-bottom-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tuin::before{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1032,6 +1038,7 @@ function balk() {
   const donker = matchMedia('(prefers-color-scheme: dark)').matches;
   const lucht = huidige === 'overzicht' && y <= 24 && matchMedia('(max-width: 900px)').matches;
   const k = lucht ? (donker ? '#0d1b29' : '#b9dcea') : (donker ? '#0c120f' : '#f4f5f1');
+  $('#top').classList.toggle('lucht', lucht);
   const m = document.getElementById('themakleur'); if (m && m.content !== k) m.content = k;
   document.documentElement.style.backgroundColor = k;
 }
@@ -1091,12 +1098,12 @@ function overzicht() {
   <section class="tuin">
     <svg class="landschap" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <linearGradient id="lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient>
+        <linearGradient id="lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="l1"/><stop offset=".34" class="l1"/><stop offset="1" class="l2"/></linearGradient>
         <linearGradient id="gras" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient>
         <radialGradient id="zon" cx=".5" cy=".5" r=".5"><stop offset="0" class="z1"/><stop offset="1" class="z2"/></radialGradient>
       </defs>
       <rect width="800" height="360" fill="url(#lucht)"/>
-      <circle cx="610" cy="96" r="120" fill="url(#zon)"/><circle cx="610" cy="96" r="30" class="zonkern"/>
+      <circle cx="540" cy="150" r="100" fill="url(#zon)"/><circle cx="540" cy="150" r="26" class="zonkern"/>
       <path class="h1" d="M0 210 C120 160 230 175 330 196 S540 150 640 172 S760 190 800 180 V360 H0Z"/>
       <path class="h2" d="M0 240 C90 210 200 214 300 232 S500 206 600 224 S740 238 800 226 V360 H0Z"/>
       <g class="ver">
