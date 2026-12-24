@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icoon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Materieel">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Materieel">
 <title>Materieelbeheer</title>
 <meta name="claude:search" content="Materieelbeheer voor groenaannemers, gemeentewerven en hoveniers, als app voor telefoon en computer. Het overzicht opent met een getekend landschap met bomen, een werfloods en een zitmaaier, daaronder de stand van het materieel en lijsten om door te tikken. Registreer machines en gereedschap met QR-labels of NFC-tags en leg uitgifte, inname, keuringen, meldingen en reserveringen vast; ook bekend als gereedschapsbeheer of uitleensysteem.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -766,6 +766,12 @@ dialog .dkop{touch-action:none}
 .top.lucht{background:light-dark(#b9dcea,#0d1b29)!important;border-bottom-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tuin::before{display:none}
 }
+
+/* telefoon: niet uitrekken bij omlaag trekken (geen witte balk); onze eigen ververs-indicator blijft werken */
+@media(max-width:900px){
+html,body,main,.inhoud{overscroll-behavior:none!important}
+main.luchtbg{background:linear-gradient(light-dark(#b9dcea,#0d1b29) 0 45%,var(--bg) 45%)}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1038,7 +1044,7 @@ function balk() {
   const donker = matchMedia('(prefers-color-scheme: dark)').matches;
   const lucht = huidige === 'overzicht' && y <= 24 && matchMedia('(max-width: 900px)').matches;
   const k = lucht ? (donker ? '#0d1b29' : '#b9dcea') : (donker ? '#0c120f' : '#f4f5f1');
-  $('#top').classList.toggle('lucht', lucht);
+  $('#top').classList.toggle('lucht', lucht); $('#main').classList.toggle('luchtbg', lucht);
   const m = document.getElementById('themakleur'); if (m && m.content !== k) m.content = k;
   document.documentElement.style.backgroundColor = k;
 }
@@ -2127,6 +2133,8 @@ mn.addEventListener('touchmove', e => {
   ptr.style.opacity = Math.min(1, trek.d / 60); ptr.style.transform = `translate(-50%, ${Math.min(trek.d, 80)}px) rotate(${trek.d * 4}deg)`;
   ptr.classList.toggle('klaar', trek.d > 64);
 }, {passive: true});
+// iOS: geen uitrekken bovenaan, alleen de ververs-indicator
+mn.addEventListener('touchmove', e => { if (trek && trek.d > 0 && mn.scrollTop <= 0 && e.cancelable) e.preventDefault(); }, {passive: false});
 mn.addEventListener('touchend', () => {
   if (!trek) return; const d = trek.d; trek = null;
   if (d > 64) { ptr.classList.add('draait'); trillen(10); setTimeout(() => { teken(true); ptr.classList.remove('draait', 'klaar'); ptr.style.cssText = ''; }, 650); }
