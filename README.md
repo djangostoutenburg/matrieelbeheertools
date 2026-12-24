@@ -123,6 +123,22 @@ run.py             startpunt
 tests/             geautomatiseerde tests
 ```
 
+## Losse versie via GitHub Pages
+
+De map `docs/` bevat dezelfde app als losse website voor GitHub Pages. Omdat daar geen
+gedeelde database is, bewaart deze versie de gegevens **in de browser van het apparaat**
+(`localStorage`): elk apparaat heeft zijn eigen gegevens. Wie met meerdere mensen dezelfde
+gegevens wil zien, gebruikt de Claude-versie of de Flask-applicatie.
+
+Bijwerken na een wijziging aan `claude-app/index.html`:
+
+```bash
+python3 claude-app/maak-github-versie.py
+```
+
+Aanzetten: Settings → Pages → *Deploy from a branch* → kies de branch en de map `/docs`.
+De site staat daarna op `https://<gebruiker>.github.io/matrieelbeheertools/`.
+
 ## Online versie (Claude)
 
 De map `claude-app/` bevat een zelfstandige versie die als Claude-artifact draait,
